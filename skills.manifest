@@ -20,6 +20,10 @@
 launch/prelaunch-audit
 launch/legal-trust-audit
 
+android/play-readiness-audit
+android/compose-quality-audit
+android/agent-setup
+
 ui-ux/micro-interactions
 ui-ux/form-ux
 ui-ux/ux-flows

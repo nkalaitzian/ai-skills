@@ -103,8 +103,9 @@ usage() {
 AI Skills installer
 
 Install AI skills into the tool you use to build websites, apps, and games.
-Ships with launch audits, UI/UX patterns, game design, and a video-to-skill
-workflow. Skills are grouped by category: launch, ui-ux, game-design, meta.
+Ships with launch audits, Android release checks, UI/UX patterns, game design,
+and a video-to-skill workflow. Skills are grouped by category: launch, android,
+ui-ux, game-design, meta.
 
 Usage:
   ./install.sh --tool <tool> [options]
