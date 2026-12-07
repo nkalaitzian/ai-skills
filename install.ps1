@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 $Repo    = 'nkalaitzian/ai-skills'
 $Branch  = 'main'
 $RawBase = "https://raw.githubusercontent.com/$Repo/$Branch"
-$AllSkills = @('prelaunch-audit', 'legal-trust-audit', 'micro-interactions', 'form-ux', 'ux-flows')
+$AllSkills = @('prelaunch-audit', 'legal-trust-audit', 'micro-interactions', 'form-ux', 'ux-flows', 'create-skill')
 $script:TmpDir = $null
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 
@@ -98,6 +98,9 @@ Skills:
                      destructive actions.
   ux-flows           Stable primary action, preserved scroll position, empty
                      states that teach, readable line length.
+  create-skill       Video to skill: yt-dlp install and usage, captions vs.
+                     whisper.cpp transcripts, distilling the method with
+                     timestamps, registering a new or updated skill.
 
 Tools:
   claude, codex, gemini, cursor, windsurf, copilot, chatgpt, deepseek,

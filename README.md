@@ -2,7 +2,7 @@
 
 **A growing library of portable AI skills: launch audits and UI/UX patterns today, game design tips next. Works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
 
-No API keys, no runtime, no dependencies. Skills are plain markdown; `install.sh` (bash) and `install.ps1` (PowerShell) convert them into whatever format your AI tool actually reads.
+No API keys and no runtime for the audit skills. They are plain markdown; `install.sh` (bash) and `install.ps1` (PowerShell) convert them into whatever format your AI tool actually reads. The one exception is `create-skill`, which shells out to `yt-dlp` to pull the video it learns from.
 
 ```
 skills/
@@ -11,6 +11,7 @@ skills/
 ├── micro-interactions/ motion, feedback and interaction laws
 ├── form-ux/            labels, errors, progress, selected and disabled states
 ├── ux-flows/           stable actions, scroll, empty states, readable text
+├── create-skill/       video to skill: yt-dlp, transcripts, authoring rules
 └── ...                 game design and more as they land
 install.sh              bash installer
 install.ps1             PowerShell installer
@@ -27,8 +28,11 @@ Every skill is a self-contained workflow: what to inspect, what evidence to coll
 | **`micro-interactions`** | The UI feels static, janky or over-animated, or you are polishing a key flow. | Confirmation pulse, shared-element expansion, icon crossfade, rubber-band edges, masked reveals, focus staging, animation frequency, plus Fitts, Hick and Doherty's laws. |
 | **`form-ux`** | Users get stuck, submit twice, or cannot tell what went wrong. | Labels above inputs, errors that explain the fix, multi-step progress, obvious selected states, explained disabled buttons, separated destructive actions. |
 | **`ux-flows`** | A flow feels jumpy, users lose their place, or long copy is hard to read. | Stable primary action, preserved scroll position, empty states that teach, readable line length. |
+| **`create-skill`** | A reel, talk or tutorial teaches a repeatable method you want to keep. | Pulls the video with `yt-dlp`, transcribes it (captions first, `whisper.cpp` when there are none), distils the method with timestamps, then writes or updates a skill and registers it in both installers. |
 
 The launch and legal audits read the repo **and** the live site, fix the mechanical gaps, and return a risk-ranked report. The UI/UX skills inspect components, CSS, copy and flows, then fix the interaction details. None of them invent your business details or claim you are compliant.
+
+`create-skill` is the one skill that needs local tools: `yt-dlp` to fetch the video, plus `ffmpeg` and `whisper.cpp` when the video has no captions. Setup, per-OS install commands and the transcription routes are in its first step; everything else in the library runs with no dependencies.
 
 <div align="center">
   <img src="assets/checklists/prelaunch-12.png" width="330" alt="12-point prelaunch checklist">

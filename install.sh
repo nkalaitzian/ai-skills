@@ -13,7 +13,7 @@ set -euo pipefail
 REPO="nkalaitzian/ai-skills"
 BRANCH="main"
 RAW="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-ALL_SKILLS="prelaunch-audit legal-trust-audit micro-interactions form-ux ux-flows"
+ALL_SKILLS="prelaunch-audit legal-trust-audit micro-interactions form-ux ux-flows create-skill"
 
 TOOL=""
 TARGET_DIR=""
@@ -80,6 +80,9 @@ Skills:
                      destructive actions.
   ux-flows           Stable primary action, preserved scroll position, empty
                      states that teach, readable line length.
+  create-skill       Video to skill: yt-dlp install and usage, captions vs.
+                     whisper.cpp transcripts, distilling the method with
+                     timestamps, registering a new or updated skill.
 
 Tools:
   claude, codex, gemini, cursor, windsurf, copilot, chatgpt, deepseek,
