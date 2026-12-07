@@ -163,7 +163,7 @@ description: <one line: what it audits or builds, the checks it covers, and when
 Rules that keep it shippable:
 
 - The `description` is a single line. The installers parse it with a one-line regex and quote it into YAML, TOML, and prompt files; a line break silently truncates it.
-- Body 150-220 lines. Aim for 6-12 checks; split the skill if it grows past that.
+- Body 100-220 lines. Aim for 6-12 checks; split the skill if it grows past that. The library runs 96-221 lines, so 220 is the ceiling, not a target.
 - Every check needs observable evidence (a `file:line`, a URL plus status, a screenshot) and a concrete fix.
 - Write imperative, second person. No "we believe", no vendor names in the rules. Use `[PLACEHOLDER: legal entity]` style tokens instead of inventing facts.
 - Attribute borrowed numbers: `(video 12:41)`.

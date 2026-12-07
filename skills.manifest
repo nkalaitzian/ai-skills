@@ -27,3 +27,4 @@ ui-ux/ux-flows
 game-design/impact-feedback
 
 meta/create-skill requires=yt-dlp,ffmpeg,whisper-cli
+meta/setup-companions
