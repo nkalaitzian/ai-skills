@@ -13,28 +13,67 @@ set -euo pipefail
 REPO="nkalaitzian/ai-skills"
 BRANCH="main"
 RAW="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-# Skills live at skills/<category>/<skill>/SKILL.md. This list is the fallback
-# used when the installer runs from a pipe and has no clone to discover from.
-SKILL_PATHS="launch/prelaunch-audit launch/legal-trust-audit ui-ux/micro-interactions ui-ux/form-ux ui-ux/ux-flows game-design/impact-feedback meta/create-skill"
+# skills.manifest is the single source of truth for the skill list: read it
+# from the clone when there is one, otherwise from the raw URL.
+die() { printf 'error: %s\n' "$1" >&2; exit 1; }
 
 SCRIPT_DIR=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
-discover_skills() {
-  local root="$SCRIPT_DIR/skills" d
-  [[ -d "$root" ]] || return 0
-  find "$root" -mindepth 2 -maxdepth 2 -type d 2>/dev/null | sort | while read -r d; do
-    if [[ -f "$d/SKILL.md" ]]; then printf '%s\n' "${d#"$root"/}"; fi
-  done
+MANIFEST_TEXT=""
+if [[ -n "$SCRIPT_DIR" && -f "$SCRIPT_DIR/skills.manifest" ]]; then
+  MANIFEST_TEXT="$(cat "$SCRIPT_DIR/skills.manifest")"
+else
+  MANIFEST_TEXT="$(curl -fsSL --proto '=https' "$RAW/skills.manifest" 2>/dev/null || true)"
+  if [[ -z "$MANIFEST_TEXT" ]]; then
+    die "could not read skills.manifest (no local copy, and $RAW/skills.manifest is unreachable)"
+  fi
+fi
+
+# Normalise: drop a UTF-8 BOM and CR from a Windows-edited manifest.
+MANIFEST_TEXT="$(printf '%s' "$MANIFEST_TEXT" | tr -d '\357\273\277')"
+MANIFEST_TEXT="${MANIFEST_TEXT//$'\r'/}"
+
+manifest_paths() {
+  printf '%s\n' "$MANIFEST_TEXT" | sed 's/#.*//' | awk 'NF { print $1 }'
 }
 
-AVAILABLE="$SKILL_PATHS"
+# manifest_field <category/skill> <key> : value of key=value on that line
+manifest_field() {
+  printf '%s\n' "$MANIFEST_TEXT" | sed 's/#.*//' \
+    | awk -v p="$1" -v k="$2" '
+        NF && $1 == p {
+          for (i = 2; i <= NF; i++) {
+            if (index($i, k "=") == 1) print substr($i, length(k) + 2)
+          }
+        }'
+}
+
+AVAILABLE="$(manifest_paths | tr '\n' ' ')"
+AVAILABLE="${AVAILABLE% }"
+[[ -n "$AVAILABLE" ]] || die "skills.manifest lists no skills"
+
+for _p in $AVAILABLE; do
+  if [[ ! "$_p" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+    die "skills.manifest: unexpected entry '$_p' (expected <category>/<skill>)"
+  fi
+done
+
+DRAFTS=""
+for _p in $AVAILABLE; do
+  if [[ "$(manifest_field "$_p" status)" == "draft" ]]; then DRAFTS="$DRAFTS $_p"; fi
+done
+
+# A manifest entry with no file behind it is a packaging bug, not a surprise
+# to discover halfway through an install.
 if [[ -n "$SCRIPT_DIR" && -d "$SCRIPT_DIR/skills" ]]; then
-  discovered="$(discover_skills | tr '\n' ' ')"
-  discovered="${discovered% }"
-  if [[ -n "$discovered" ]]; then AVAILABLE="$discovered"; fi
+  for _p in $AVAILABLE; do
+    if [[ ! -f "$SCRIPT_DIR/skills/$_p/SKILL.md" ]]; then
+      die "skills.manifest lists $_p but skills/$_p/SKILL.md is missing"
+    fi
+  done
 fi
 
 # Defined before argument parsing so --list can read descriptions.
@@ -101,7 +140,7 @@ EOF
 
 list_all() {
   echo "Skills (category/skill):"
-  local rel path desc short
+  local rel path desc short req
   for rel in $AVAILABLE; do
     printf '  %s\n' "$rel"
     path="$(local_skill_path "$rel")"
@@ -113,6 +152,8 @@ list_all() {
     else
       echo "      (run from a clone to see descriptions)"
     fi
+    req="$(manifest_field "$rel" requires)"
+    if [[ -n "$req" ]]; then printf '      requires: %s\n' "${req//,/ }"; fi
   done
   cat <<EOF
 
@@ -127,8 +168,6 @@ Examples:
   ./install.sh --tool all --dry-run
 EOF
 }
-
-die() { printf 'error: %s\n' "$1" >&2; exit 1; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -300,8 +339,14 @@ install_prompts() {
 
 # --- resolve selection ------------------------------------------------------
 # Accepts either the plain skill name (form-ux) or the category path
-# (ui-ux/form-ux).
-SELECTED="$AVAILABLE"
+# (ui-ux/form-ux). Drafts are skipped by default, installed when named.
+SELECTED=""
+for rel in $AVAILABLE; do
+  case " $DRAFTS " in
+    *" $rel "*) ;;
+    *) SELECTED="${SELECTED:+$SELECTED }$rel" ;;
+  esac
+done
 if [[ -n "$SKILL_ARG" ]]; then
   SELECTED=""
   for want in $(printf '%s' "$SKILL_ARG" | tr ',' ' '); do

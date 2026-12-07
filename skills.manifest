@@ -1,0 +1,29 @@
+# Skills manifest: the single source of truth for what this library ships.
+#
+# Both installers read this file - install.sh and install.ps1 - so adding,
+# renaming or reordering a skill is one edit here, never two.
+#
+# Format, one skill per line:
+#   <category>/<skill>   [key=value ...]
+#
+# Blank lines and everything after a # are ignored.
+#
+# Keys:
+#   requires=<a,b>   local tools the skill shells out to, shown by --list
+#   status=draft     skipped by the default install; still installable by name
+#
+# Everything else about a skill - title, description, checks - stays in
+# skills/<category>/<skill>/SKILL.md. Do not duplicate the description here:
+# the installers quote it from frontmatter into each tool's format, and a
+# second copy would drift.
+
+launch/prelaunch-audit
+launch/legal-trust-audit
+
+ui-ux/micro-interactions
+ui-ux/form-ux
+ui-ux/ux-flows
+
+game-design/impact-feedback
+
+meta/create-skill requires=yt-dlp,ffmpeg,whisper-cli

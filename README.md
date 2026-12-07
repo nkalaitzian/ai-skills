@@ -17,6 +17,7 @@ skills/
 │   └── impact-feedback/     hit flash, sound, shake, hitstop, kill beats
 └── meta/
     └── create-skill/        video to skill: yt-dlp, transcripts, authoring
+skills.manifest         the index both installers read
 install.sh              bash installer
 install.ps1             PowerShell installer
 ```
@@ -266,8 +267,8 @@ The output is deliberately short: a table, the fixes made, the decisions you owe
 
 ## How it works
 
-- `skills/<category>/<name>/SKILL.md` is the single source of truth: YAML frontmatter (`name`, `description`) plus the instructions.
-- Both installers discover skills from that tree, so a new category or skill needs no installer edit when you run them from a clone.
+- `skills/<category>/<name>/SKILL.md` is the single source of truth for a skill: YAML frontmatter (`name`, `description`) plus the instructions.
+- `skills.manifest` is the single source of truth for the library: one `category/skill` line per entry, plus optional `requires=` and `status=draft`. Both installers read it — from the clone, or from the raw URL when you install with `curl | bash` — so a new skill is one file plus one line, never two script edits.
 - `install.sh` and `install.ps1` copy or convert that file into each tool's native format — skill folder, Codex prompt, Gemini TOML command, Cursor rule, Windsurf workflow, Copilot instruction, or paste-ready system prompt.
 - Frontmatter is stripped where the tool does not expect it, and descriptions are quoted correctly for each format.
 - Skill bodies are plain English workflows, so a model does not need a specific vendor, SDK, or plugin runtime.
@@ -275,9 +276,8 @@ The output is deliberately short: a table, the fixes made, the decisions you owe
 ## Adding a skill
 
 1. Pick a category (`launch`, `ui-ux`, `game-design`, `meta`, or a new one) and create `skills/<category>/<name>/SKILL.md` with `name` and `description` frontmatter and a self-contained workflow.
-2. Run `./install.sh --list` (or `.\install.ps1 -List`). Both installers scan `skills/*/*/SKILL.md`, so a clone picks the skill up with no code change.
-3. Installing over `curl | bash` has no tree to scan: if the skill must be installable that way, add its `category/name` path to `SKILL_PATHS` in `install.sh` and `$SkillPaths` in `install.ps1`.
-4. Run `./install.sh --tool all --dry-run` (or `.\install.ps1 -Tool all -DryRun`) to check the install paths.
+2. Add one line to `skills.manifest`: `<category>/<name>`. That is the only registration step — both installers read the manifest, locally and over `curl | bash`. Add `requires=yt-dlp,ffmpeg` if the skill shells out to something, or `status=draft` to keep it out of the default install until it is ready.
+3. Run `./install.sh --tool all --dry-run` (or `.\install.ps1 -Tool all -DryRun`) to check the install paths. A manifest entry with no file behind it fails immediately, and `--list` shows the entry with its description.
 
 Keep a skill focused on one job, tell the model what evidence to collect, and define what "done" means. See the existing skills for the pattern.
 

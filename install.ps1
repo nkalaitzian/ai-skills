@@ -36,28 +36,58 @@ $ErrorActionPreference = 'Stop'
 $Repo    = 'nkalaitzian/ai-skills'
 $Branch  = 'main'
 $RawBase = "https://raw.githubusercontent.com/$Repo/$Branch"
-# Skills live at skills/<category>/<skill>/SKILL.md. This list is the fallback
-# used when the script runs from a pipe and has no clone to discover from.
-$SkillPaths = @(
-    'launch/prelaunch-audit',
-    'launch/legal-trust-audit',
-    'ui-ux/micro-interactions',
-    'ui-ux/form-ux',
-    'ui-ux/ux-flows',
-    'game-design/impact-feedback',
-    'meta/create-skill'
-)
 $script:TmpDir = $null
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 
-$script:Available = $SkillPaths
+# skills.manifest is the single source of truth for the skill list: read it
+# from the clone when there is one, otherwise from the raw URL.
+function Get-ManifestField([string]$Rel, [string]$Key) {
+    $prefix = "$Key="
+    foreach ($line in $script:ManifestLines) {
+        $fields = @($line -split '\s+')
+        if ($fields.Count -lt 2 -or $fields[0] -ne $Rel) { continue }
+        for ($i = 1; $i -lt $fields.Count; $i++) {
+            if ($fields[$i].StartsWith($prefix)) { return $fields[$i].Substring($prefix.Length) }
+        }
+    }
+    return ''
+}
+
+$ManifestPath = Join-Path $ScriptRoot 'skills.manifest'
+$ManifestText = ''
+if (Test-Path -LiteralPath $ManifestPath) {
+    $ManifestText = [IO.File]::ReadAllText($ManifestPath)
+}
+else {
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $ManifestText = (Invoke-WebRequest -UseBasicParsing -Uri "$RawBase/skills.manifest").Content
+    }
+    catch {
+        throw "could not read skills.manifest (no local copy, and $RawBase/skills.manifest is unreachable)"
+    }
+}
+
+$ManifestText = $ManifestText.TrimStart([char]0xFEFF).Replace("`r", '')
+$script:ManifestLines = @($ManifestText -split "`n" |
+    ForEach-Object { ($_ -replace '#.*', '').Trim() } |
+    Where-Object { $_ })
+$script:Available = @($script:ManifestLines | ForEach-Object { @($_ -split '\s+')[0] })
+if ($script:Available.Count -eq 0) { throw 'skills.manifest lists no skills' }
+foreach ($rel in $script:Available) {
+    if ($rel -notmatch '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$') {
+        throw "skills.manifest: unexpected entry '$rel' (expected <category>/<skill>)"
+    }
+}
+$script:Drafts = @($script:Available | Where-Object { (Get-ManifestField $_ 'status') -eq 'draft' })
+
 if (Test-Path -LiteralPath (Join-Path $ScriptRoot 'skills')) {
-    $found = @(Get-ChildItem -Path (Join-Path $ScriptRoot 'skills') -Directory |
-        ForEach-Object { $cat = $_; Get-ChildItem -Path $cat.FullName -Directory } |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } |
-        ForEach-Object { "$($_.Parent.Name)/$($_.Name)" } |
-        Sort-Object)
-    if ($found.Count -gt 0) { $script:Available = $found }
+    foreach ($rel in $script:Available) {
+        $p = Join-Path (Join-Path (Join-Path $ScriptRoot 'skills') $rel) 'SKILL.md'
+        if (-not (Test-Path -LiteralPath $p)) {
+            throw "skills.manifest lists $rel but skills/$rel/SKILL.md is missing"
+        }
+    }
 }
 
 function Show-Usage {
@@ -114,6 +144,8 @@ function Show-List {
         else {
             Write-Host '      (run from a clone to see descriptions)'
         }
+        $requires = Get-ManifestField $rel 'requires'
+        if ($requires) { Write-Host "      requires: $($requires -replace ',', ' ')" }
     }
     @"
 
@@ -301,7 +333,7 @@ if (-not $Tool) {
     exit 1
 }
 
-$selected = $script:Available
+$selected = @($script:Available | Where-Object { $script:Drafts -notcontains $_ })
 if ($Skills) {
     $selected = @()
     foreach ($want in ($Skills.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {

@@ -175,7 +175,7 @@ Skills live in a category folder: `skills/<category>/<name>/SKILL.md`. Use an ex
 | File | Change |
 |------|--------|
 | `skills/<category>/<name>/SKILL.md` | The new file |
-| `install.sh`, `install.ps1` | Only for piped installs: both scripts scan the tree when run from a clone, but `curl \| bash` has no tree, so add `category/name` to `SKILL_PATHS` in `install.sh` and `$SkillPaths` in `install.ps1` |
+| `skills.manifest` | One line: `<category>/<name>`, plus `requires=` or `status=draft` when they apply. Both installers read this file, locally and over `curl \| bash`, so no script edit is needed |
 | `README.md` | Row in "Skills available today" with its category, entry in the `skills/` tree, prune "What's coming" if the topic landed |
 
 ## Step 6 - Verify
@@ -214,4 +214,4 @@ Skills    created: <name>   updated: <name>
 
 ## Definition of done
 
-The transcript is on disk with its source and duration. The skill appears in `--list` (and in the bundled `SKILL_PATHS` when it must install from a pipe). Every number and rule in it traces to a timestamp in that transcript. `--tool all --dry-run` passes, and the generated prompt for one real tool reads correctly. No existing skill was forked to avoid a merge.
+The transcript is on disk with its source and duration. The skill is listed in `skills.manifest` and appears in `--list` with a `requires:` line if it shells out. Every number and rule in it traces to a timestamp in that transcript. `--tool all --dry-run` passes, and the generated prompt for one real tool reads correctly. No existing skill was forked to avoid a merge.
