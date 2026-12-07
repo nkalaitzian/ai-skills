@@ -1,30 +1,45 @@
 # AI Skills
 
-**Two portable audit skills that finalize an app or website before it ships. One repo, works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
+**A growing library of portable AI skills: launch audits today, UI/UX design patterns and game design tips next. Works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
 
 No API keys, no runtime, no dependencies. Skills are plain markdown; `install.sh` (bash) and `install.ps1` (PowerShell) convert them into whatever format your AI tool actually reads.
 
 ```
 skills/
 ├── prelaunch-audit/    12 launch checks (404, SEO, OG, analytics ...)
-└── legal-trust-audit/  20 legal / trust checks (policies, consent, dark patterns ...)
+├── legal-trust-audit/  20 legal / trust checks (policies, consent, dark patterns ...)
+└── ...                 UI/UX patterns, game design, and more as they land
 install.sh              bash installer
 install.ps1             PowerShell installer
 ```
 
-## What's inside
+## Skills available today
+
+Every skill is a self-contained workflow: what to inspect, what evidence to collect, what it may change, and how to know it is done.
 
 | Skill | Use it when | It checks |
 |-------|-------------|-----------|
 | **`prelaunch-audit`** | You are about to launch a site or app, or the SEO / 404 / Open Graph / analytics setup feels unfinished. | Custom 404, CTA above the fold, per-page title and meta description, Open Graph image, favicon set, `robots.txt`, `sitemap.xml`, alt text, loading states, privacy policy page, analytics installed. |
 | **`legal-trust-audit`** | You need the "don't get sued" pass: policies, cookie banner, checkout, claims, accessibility, deletion requests. | 20 items: privacy policy, terms, refunds, cookies, consent banner, form consents, data minimization, third-party SDKs, dark patterns, hidden fees, fake reviews, unsupported claims, alt text, contrast, keyboard access, business details, minors, unsubscribe, asset licenses, data deletion. |
 
-Each skill reads the repo **and** the live site, fixes the mechanical gaps, drafts what needs a human, and returns a short risk-ranked report. It never invents your business details or claims you are compliant.
+The current audits read the repo **and** the live site, fix the mechanical gaps, draft what needs a human, and return a short risk-ranked report. They never invent your business details or claim you are compliant.
 
 <div align="center">
   <img src="assets/checklists/prelaunch-12.png" width="330" alt="12-point prelaunch checklist">
   <img src="assets/checklists/legal-20.png" width="330" alt="20-point legal and trust checklist">
 </div>
+
+The two checklists that started the library.
+
+## What's coming
+
+The library is intentionally broader than launch audits. Planned additions include:
+
+- **UI/UX design patterns** — layout and hierarchy, navigation, forms, empty states, onboarding, motion, feedback, and accessible component behavior.
+- **Game design tips and tricks** — core loops, difficulty curves, feedback and juice, progression, economy, playtesting, and retention done ethically.
+- **More audits and playbooks** — performance, accessibility, content, and platform-specific launch checks as they become useful.
+
+The installers will grow with the library; each new skill follows the same `skills/<name>/SKILL.md` format.
 
 ## Quick start
 
@@ -201,15 +216,15 @@ Writes plain paste-ready prompts. If your tool supports a rules or instructions 
 | Flag | Meaning |
 |------|---------|
 | `--tool`, `-t` | Target: `claude`, `codex`, `gemini`, `cursor`, `windsurf`, `copilot`, `chatgpt`, `deepseek`, `generic`, `orca`, `all`. |
-| `--skills`, `-s` | Comma-separated subset: `prelaunch-audit,legal-trust-audit`. |
+| `--skills`, `-s` | Comma-separated subset of the bundled skills (currently `prelaunch-audit,legal-trust-audit`). |
 | `--project`, `-p` | Project root for Cursor / Windsurf / Copilot / prompt output. Default: current directory. |
 | `--dir`, `-d` | Destination directory override. |
 | `--dry-run` | Print paths, write nothing. |
 | `--list` | Show skills and tools. |
 
-## What a run looks like
+## Example: a prelaunch run
 
-The skill starts by mapping the stack and the public routes, then checks every item and records evidence (`file:line` or URL + status). It fixes what is safe, asks before touching analytics IDs, prices, or legal wording, and ends with:
+The `prelaunch-audit` skill starts by mapping the stack and the public routes, then checks every item and records evidence (`file:line` or URL + status). It fixes what is safe, asks before touching analytics IDs, prices, or legal wording, and ends with:
 
 ```markdown
 ## Prelaunch audit - example.com - 2025-12-07
@@ -244,10 +259,10 @@ The output is deliberately short: a table, the fixes made, the decisions you owe
 ## Adding a skill
 
 1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter and a self-contained workflow.
-2. Add the name to `ALL_SKILLS` in `install.sh`.
+2. Add the name to `ALL_SKILLS` in both `install.sh` and `install.ps1`.
 3. Run `./install.sh --tool all --dry-run` (or `.\install.ps1 -Tool all -DryRun`) to check the install paths.
 
-Keep a skill focused on one job, tell the model what evidence to collect, and define what "done" means. See the existing two for the pattern.
+Keep a skill focused on one job, tell the model what evidence to collect, and define what "done" means. See the existing skills for the pattern.
 
 ## Safety and scope
 

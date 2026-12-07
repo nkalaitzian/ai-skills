@@ -4,8 +4,9 @@
 AI Skills installer for Windows PowerShell.
 
 .DESCRIPTION
-Installs the prelaunch-audit and legal-trust-audit skills into the AI tool you
-use. Mirrors install.sh, with the same tools and destinations.
+Installs AI skills into the AI tool you use. Ships with the prelaunch-audit
+and legal-trust-audit skills today; the library grows from there. Mirrors
+install.sh, with the same tools and destinations.
 
 .EXAMPLE
 .\install.ps1 -Tool claude
@@ -43,8 +44,8 @@ function Show-Usage {
     @"
 AI Skills installer (PowerShell)
 
-Install the prelaunch and legal/trust audit skills into the tool you use to
-build websites and apps.
+Install AI skills into the tool you use to build websites, apps, and games.
+Ships with the prelaunch and legal/trust audits today; the library grows from there.
 
 Usage:
   .\install.ps1 -Tool <tool> [options]

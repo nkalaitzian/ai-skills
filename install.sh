@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AI Skills installer - installs portable audit skills for any AI coding tool.
+# AI Skills installer - installs portable AI skills for any AI coding tool.
 #
 # Usage:
 #   ./install.sh --tool claude
@@ -25,8 +25,8 @@ usage() {
   cat <<'EOF'
 AI Skills installer
 
-Install the prelaunch and legal/trust audit skills into the tool you use to
-build websites and apps.
+Install AI skills into the tool you use to build websites, apps, and games.
+Ships with the prelaunch and legal/trust audits today; the library grows from there.
 
 Usage:
   ./install.sh --tool <tool> [options]
