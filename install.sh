@@ -13,7 +13,45 @@ set -euo pipefail
 REPO="nkalaitzian/ai-skills"
 BRANCH="main"
 RAW="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-ALL_SKILLS="prelaunch-audit legal-trust-audit micro-interactions form-ux ux-flows create-skill"
+# Skills live at skills/<category>/<skill>/SKILL.md. This list is the fallback
+# used when the installer runs from a pipe and has no clone to discover from.
+SKILL_PATHS="launch/prelaunch-audit launch/legal-trust-audit ui-ux/micro-interactions ui-ux/form-ux ui-ux/ux-flows game-design/impact-feedback meta/create-skill"
+
+SCRIPT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+
+discover_skills() {
+  local root="$SCRIPT_DIR/skills" d
+  [[ -d "$root" ]] || return 0
+  find "$root" -mindepth 2 -maxdepth 2 -type d 2>/dev/null | sort | while read -r d; do
+    if [[ -f "$d/SKILL.md" ]]; then printf '%s\n' "${d#"$root"/}"; fi
+  done
+}
+
+AVAILABLE="$SKILL_PATHS"
+if [[ -n "$SCRIPT_DIR" && -d "$SCRIPT_DIR/skills" ]]; then
+  discovered="$(discover_skills | tr '\n' ' ')"
+  discovered="${discovered% }"
+  if [[ -n "$discovered" ]]; then AVAILABLE="$discovered"; fi
+fi
+
+# Defined before argument parsing so --list can read descriptions.
+local_skill_path() {
+  local rel="$1"
+  if [[ -n "$SCRIPT_DIR" && -f "$SCRIPT_DIR/skills/$rel/SKILL.md" ]]; then
+    printf '%s\n' "$SCRIPT_DIR/skills/$rel/SKILL.md"
+  fi
+  return 0
+}
+
+description_of() {
+  local d
+  d="$(grep -m1 '^description:' "$1" | sed 's/^description:[[:space:]]*//' || true)"
+  [[ -n "$d" ]] || d="Portable audit skill."
+  printf '%s\n' "$d"
+}
 
 TOOL=""
 TARGET_DIR=""
@@ -26,7 +64,8 @@ usage() {
 AI Skills installer
 
 Install AI skills into the tool you use to build websites, apps, and games.
-Ships with launch audits and UI/UX patterns today; game design and more next.
+Ships with launch audits, UI/UX patterns, game design, and a video-to-skill
+workflow. Skills are grouped by category: launch, ui-ux, game-design, meta.
 
 Usage:
   ./install.sh --tool <tool> [options]
@@ -49,8 +88,8 @@ Options:
   --dir, -d <path>      Override the destination directory.
   --project, -p <path>  Project root for Cursor/Windsurf/Copilot and prompts
                         (default: current directory).
-  --skills, -s <names>  Comma-separated subset of skills (see --list).
-                        (default: both).
+  --skills, -s <names>  Comma-separated subset of skills, by name or by
+                        category/name (see --list).
   --dry-run             Print what would be written, change nothing.
   --list                List skills and tools.
   --help, -h            Show this help.
@@ -61,28 +100,21 @@ EOF
 }
 
 list_all() {
+  echo "Skills (category/skill):"
+  local rel path desc short
+  for rel in $AVAILABLE; do
+    printf '  %s\n' "$rel"
+    path="$(local_skill_path "$rel")"
+    if [[ -n "$path" ]]; then
+      desc="$(description_of "$path")"
+      short="${desc:0:150}"
+      if [[ ${#desc} -gt 150 ]]; then short="${short%% }..."; fi
+      printf '%s\n' "$short" | fold -s -w 86 | sed 's/^/      /'
+    else
+      echo "      (run from a clone to see descriptions)"
+    fi
+  done
   cat <<EOF
-Skills:
-  prelaunch-audit    12 launch checks: 404, CTA, titles, meta description,
-                     Open Graph, favicons, robots.txt, sitemap.xml, alt text,
-                     loading states, privacy page, analytics.
-  legal-trust-audit  20 legal/trust checks: policies, cookie consent, form
-                     consents, data minimization, third-party SDKs, dark
-                     patterns, hidden fees, fake reviews, claims, accessibility,
-                     business details, minors, unsubscribe, asset licenses,
-                     data deletion. Not legal advice.
-  micro-interactions Motion and feedback: confirmation pulse, shared-element
-                     expansion, icon crossfade, rubber-band edges, masked
-                     reveals, focus staging, animation frequency, Fitts, Hick
-                     and Doherty's laws.
-  form-ux            Labels, errors that explain the fix, step progress,
-                     selected states, explained disabled buttons, separated
-                     destructive actions.
-  ux-flows           Stable primary action, preserved scroll position, empty
-                     states that teach, readable line length.
-  create-skill       Video to skill: yt-dlp install and usage, captions vs.
-                     whisper.cpp transcripts, distilling the method with
-                     timestamps, registering a new or updated skill.
 
 Tools:
   claude, codex, gemini, cursor, windsurf, copilot, chatgpt, deepseek,
@@ -114,11 +146,6 @@ done
 [[ -n "$TOOL" ]] || die "missing --tool (try --list)"
 
 # --- source files -----------------------------------------------------------
-SCRIPT_DIR=""
-if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
-  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fi
-
 TMPDIR_DL=""
 cleanup() {
   if [[ -n "$TMPDIR_DL" ]]; then
@@ -129,24 +156,29 @@ cleanup() {
 trap cleanup EXIT
 
 fetch_skill() {
-  local skill="$1" out="$2"
-  curl -fsSL --proto '=https' "$RAW/skills/$skill/SKILL.md" -o "$out" \
-    || die "could not download $skill from $RAW (check your network)"
+  local rel="$1" out="$2"
+  curl -fsSL --proto '=https' "$RAW/skills/$rel/SKILL.md" -o "$out" \
+    || die "could not download $rel from $RAW (check your network)"
 }
 
+# local_skill_path <category/skill> : prints the path when running from a clone.
+# (defined above, before argument parsing)
+
 skill_path() {
-  local skill="$1"
-  if [[ -n "$SCRIPT_DIR" && -f "$SCRIPT_DIR/skills/$skill/SKILL.md" ]]; then
-    printf '%s\n' "$SCRIPT_DIR/skills/$skill/SKILL.md"
+  local rel="$1" p flat
+  p="$(local_skill_path "$rel")"
+  if [[ -n "$p" ]]; then
+    printf '%s\n' "$p"
     return 0
   fi
+  flat="$(printf '%s' "$rel" | tr '/' '_')"
   if [[ -z "$TMPDIR_DL" ]]; then
     TMPDIR_DL="$(mktemp -d)"
-    for s in $ALL_SKILLS; do
-      fetch_skill "$s" "$TMPDIR_DL/$s.md"
+    for r in $AVAILABLE; do
+      fetch_skill "$r" "$TMPDIR_DL/$(printf '%s' "$r" | tr '/' '_').md"
     done
   fi
-  printf '%s\n' "$TMPDIR_DL/$skill.md"
+  printf '%s\n' "$TMPDIR_DL/$flat.md"
 }
 
 # --- helpers ----------------------------------------------------------------
@@ -155,13 +187,6 @@ body_of() {
   awk 'NR==1 && /^---[[:space:]]*$/ {fm=1; next}
        fm==1 && /^---[[:space:]]*$/ {fm=0; next}
        !fm {print}' "$1"
-}
-
-description_of() {
-  local d
-  d="$(grep -m1 '^description:' "$1" | sed 's/^description:[[:space:]]*//' || true)"
-  [[ -n "$d" ]] || d="Portable audit skill."
-  printf '%s\n' "$d"
 }
 
 toml_escape() { sed 's/\\/\\\\/g; s/"/\\"/g'; }
@@ -183,8 +208,9 @@ write_dest() {
 # install_skill_dir <dir> : SKILL.md layout used by Claude and Orca
 install_skill_dir() {
   local dir="$1" skill src
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     if [[ $DRY_RUN -eq 1 ]]; then
       printf '  would copy %s -> %s/%s/SKILL.md\n' "$src" "$dir" "$skill"
     else
@@ -198,8 +224,9 @@ install_skill_dir() {
 # install_codex <dir>
 install_codex() {
   local dir="$1" skill src desc
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     desc="$(description_of "$src" | yaml_quote)"
     printf -- '---\ndescription: %s\n---\n\n' "$desc" | cat - <(body_of "$src") \
       | write_dest "$dir/$skill.md"
@@ -209,8 +236,9 @@ install_codex() {
 # install_gemini <dir>
 install_gemini() {
   local dir="$1" skill src desc
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     desc="$(description_of "$src" | toml_escape)"
     {
       printf 'description = "%s"\n' "$desc"
@@ -225,8 +253,9 @@ install_gemini() {
 # install_project <dir> <extension> <frontmatter...>
 install_cursor() {
   local dir="$1" skill src desc
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     desc="$(description_of "$src" | yaml_quote)"
     {
       printf -- '---\ndescription: %s\nalwaysApply: false\n---\n\n' "$desc"
@@ -238,16 +267,18 @@ install_cursor() {
 install_windsurf() {
   # Windsurf workflows: plain markdown, run with /<skill-name>.
   local dir="$1" skill src
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     body_of "$src" | write_dest "$dir/$skill.md"
   done
 }
 
 install_copilot() {
   local dir="$1" skill src
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     {
       printf -- '---\napplyTo: "**"\n---\n\n'
       body_of "$src"
@@ -257,8 +288,9 @@ install_copilot() {
 
 install_prompts() {
   local dir="$1" label="$2" skill src
-  for skill in $SELECTED; do
-    src="$(skill_path "$skill")"
+  for rel in $SELECTED; do
+    skill="$(basename "$rel")"
+    src="$(skill_path "$rel")"
     {
       body_of "$src"
       printf '\n\n<!-- Installed for %s from https://github.com/%s -->\n' "$label" "$REPO"
@@ -267,14 +299,21 @@ install_prompts() {
 }
 
 # --- resolve selection ------------------------------------------------------
-SELECTED="$ALL_SKILLS"
+# Accepts either the plain skill name (form-ux) or the category path
+# (ui-ux/form-ux).
+SELECTED="$AVAILABLE"
 if [[ -n "$SKILL_ARG" ]]; then
-  SELECTED="$(printf '%s' "$SKILL_ARG" | tr ',' ' ')"
-  for s in $SELECTED; do
-    case " $ALL_SKILLS " in
-      *" $s "*) ;;
-      *) die "unknown skill: $s (choose from: $ALL_SKILLS)" ;;
-    esac
+  SELECTED=""
+  for want in $(printf '%s' "$SKILL_ARG" | tr ',' ' '); do
+    match=""
+    for rel in $AVAILABLE; do
+      if [[ "$rel" == "$want" || "${rel##*/}" == "$want" ]]; then
+        match="$rel"
+        break
+      fi
+    done
+    [[ -n "$match" ]] || die "unknown skill: $want (choose from: $AVAILABLE)"
+    SELECTED="${SELECTED:+$SELECTED }$match"
   done
 fi
 

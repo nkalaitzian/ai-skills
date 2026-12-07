@@ -121,6 +121,7 @@ Run `./install.sh --list` (or `.\install.ps1 -List`) first. Read the closest exi
 |-----------|--------|
 | Topic overlaps an existing skill | Update that skill: add the missing checks, sharpen a rule, extend its Verify section |
 | Topic is adjacent but the workflow differs | New skill, and link the sibling in one line instead of restating it |
+| Topic opens a new domain | New category folder, e.g. `skills/game-design/<name>/` |
 | Same advice, newer wording | No change. Say so and stop |
 
 Never fork a near-duplicate. Two skills that disagree on the same rule are worse than one that is slightly behind.
@@ -169,12 +170,13 @@ Rules that keep it shippable:
 
 ## Step 5 - Register it
 
+Skills live in a category folder: `skills/<category>/<name>/SKILL.md`. Use an existing category (`launch`, `ui-ux`, `game-design`, `meta`) when the topic fits; open a new one only for a genuinely new domain, and add it to the README tree.
+
 | File | Change |
 |------|--------|
-| `skills/<name>/SKILL.md` | The new file |
-| `install.sh` | Add the name to `ALL_SKILLS` (line ~16) and a line to the `list_all()` block |
-| `install.ps1` | Add the name to `$AllSkills` (line ~39) and the `Show-List` block |
-| `README.md` | Row in "Skills available today", entry in the `skills/` tree, prune "What's coming" if the topic landed |
+| `skills/<category>/<name>/SKILL.md` | The new file |
+| `install.sh`, `install.ps1` | Only for piped installs: both scripts scan the tree when run from a clone, but `curl \| bash` has no tree, so add `category/name` to `SKILL_PATHS` in `install.sh` and `$SkillPaths` in `install.ps1` |
+| `README.md` | Row in "Skills available today" with its category, entry in the `skills/` tree, prune "What's coming" if the topic landed |
 
 ## Step 6 - Verify
 
@@ -212,4 +214,4 @@ Skills    created: <name>   updated: <name>
 
 ## Definition of done
 
-The transcript is on disk with its source and duration. The skill is registered in both installers and listed by `--list`. Every number and rule in it traces to a timestamp in that transcript. `--tool all --dry-run` passes, and the generated prompt for one real tool reads correctly. No existing skill was forked to avoid a merge.
+The transcript is on disk with its source and duration. The skill appears in `--list` (and in the bundled `SKILL_PATHS` when it must install from a pipe). Every number and rule in it traces to a timestamp in that transcript. `--tool all --dry-run` passes, and the generated prompt for one real tool reads correctly. No existing skill was forked to avoid a merge.

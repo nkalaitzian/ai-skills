@@ -4,9 +4,9 @@
 AI Skills installer for Windows PowerShell.
 
 .DESCRIPTION
-Installs AI skills into the AI tool you use. Ships with launch audits and
-UI/UX patterns today; game design and more next. Mirrors install.sh, with the
-same tools and destinations.
+Installs AI skills into the AI tool you use. Ships with launch audits, UI/UX
+patterns, game design and a video-to-skill workflow, grouped by category.
+Mirrors install.sh, with the same tools and destinations.
 
 .EXAMPLE
 .\install.ps1 -Tool claude
@@ -36,16 +36,37 @@ $ErrorActionPreference = 'Stop'
 $Repo    = 'nkalaitzian/ai-skills'
 $Branch  = 'main'
 $RawBase = "https://raw.githubusercontent.com/$Repo/$Branch"
-$AllSkills = @('prelaunch-audit', 'legal-trust-audit', 'micro-interactions', 'form-ux', 'ux-flows', 'create-skill')
+# Skills live at skills/<category>/<skill>/SKILL.md. This list is the fallback
+# used when the script runs from a pipe and has no clone to discover from.
+$SkillPaths = @(
+    'launch/prelaunch-audit',
+    'launch/legal-trust-audit',
+    'ui-ux/micro-interactions',
+    'ui-ux/form-ux',
+    'ui-ux/ux-flows',
+    'game-design/impact-feedback',
+    'meta/create-skill'
+)
 $script:TmpDir = $null
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+
+$script:Available = $SkillPaths
+if (Test-Path -LiteralPath (Join-Path $ScriptRoot 'skills')) {
+    $found = @(Get-ChildItem -Path (Join-Path $ScriptRoot 'skills') -Directory |
+        ForEach-Object { $cat = $_; Get-ChildItem -Path $cat.FullName -Directory } |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } |
+        ForEach-Object { "$($_.Parent.Name)/$($_.Name)" } |
+        Sort-Object)
+    if ($found.Count -gt 0) { $script:Available = $found }
+}
 
 function Show-Usage {
     @"
 AI Skills installer (PowerShell)
 
 Install AI skills into the tool you use to build websites, apps, and games.
-Ships with launch audits and UI/UX patterns today; game design and more next.
+Ships with launch audits, UI/UX patterns, game design, and a video-to-skill
+workflow. Skills are grouped by category: launch, ui-ux, game-design, meta.
 
 Usage:
   .\install.ps1 -Tool <tool> [options]
@@ -79,28 +100,22 @@ After installing: restart the tool (or reload its window) and ask it to
 }
 
 function Show-List {
+    Write-Host 'Skills (category/skill):'
+    foreach ($rel in $script:Available) {
+        Write-Host "  $rel"
+        $path = Get-LocalSkillPath $rel
+        if ($path) {
+            $desc = Get-SkillDescription $path
+            if ($desc.Length -gt 150) {
+                $desc = $desc.Substring(0, 150).TrimEnd() + '...'
+            }
+            Write-Host "      $desc"
+        }
+        else {
+            Write-Host '      (run from a clone to see descriptions)'
+        }
+    }
     @"
-Skills:
-  prelaunch-audit    12 launch checks: 404, CTA, titles, meta description,
-                     Open Graph, favicons, robots.txt, sitemap.xml, alt text,
-                     loading states, privacy page, analytics.
-  legal-trust-audit  20 legal/trust checks: policies, cookie consent, form
-                     consents, data minimization, third-party SDKs, dark
-                     patterns, hidden fees, fake reviews, claims, accessibility,
-                     business details, minors, unsubscribe, asset licenses,
-                     data deletion. Not legal advice.
-  micro-interactions Motion and feedback: confirmation pulse, shared-element
-                     expansion, icon crossfade, rubber-band edges, masked
-                     reveals, focus staging, animation frequency, Fitts, Hick
-                     and Doherty's laws.
-  form-ux            Labels, errors that explain the fix, step progress,
-                     selected states, explained disabled buttons, separated
-                     destructive actions.
-  ux-flows           Stable primary action, preserved scroll position, empty
-                     states that teach, readable line length.
-  create-skill       Video to skill: yt-dlp install and usage, captions vs.
-                     whisper.cpp transcripts, distilling the method with
-                     timestamps, registering a new or updated skill.
 
 Tools:
   claude, codex, gemini, cursor, windsurf, copilot, chatgpt, deepseek,
@@ -111,7 +126,7 @@ Examples:
   .\install.ps1 -Tool codex -Skills prelaunch-audit,form-ux
   .\install.ps1 -Tool cursor -Project ..\my-site
   .\install.ps1 -Tool all -DryRun
-"@
+"@ | Write-Host
 }
 
 function Ensure-Dir([string]$Path) {
@@ -120,23 +135,30 @@ function Ensure-Dir([string]$Path) {
     }
 }
 
-function Get-SkillPath([string]$Skill) {
-    $local = Join-Path (Join-Path (Join-Path $ScriptRoot 'skills') $Skill) 'SKILL.md'
-    if (Test-Path -LiteralPath $local) {
+function Get-LocalSkillPath([string]$Rel) {
+    $p = Join-Path (Join-Path (Join-Path $ScriptRoot 'skills') $Rel) 'SKILL.md'
+    if (Test-Path -LiteralPath $p) { return $p }
+    return $null
+}
+
+function Get-SkillPath([string]$Rel) {
+    $local = Get-LocalSkillPath $Rel
+    if ($local) {
         return $local
     }
     if (-not $script:TmpDir) {
         $script:TmpDir = Join-Path ([IO.Path]::GetTempPath()) ('ai-skills-' + [guid]::NewGuid().ToString('N'))
         Ensure-Dir $script:TmpDir
     }
-    $out = Join-Path $script:TmpDir "$Skill.md"
+    $flat = $Rel.Replace('/', '_')
+    $out = Join-Path $script:TmpDir "$flat.md"
     if (-not (Test-Path -LiteralPath $out)) {
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            Invoke-WebRequest -UseBasicParsing -Uri "$RawBase/skills/$Skill/SKILL.md" -OutFile $out
+            Invoke-WebRequest -UseBasicParsing -Uri "$RawBase/skills/$Rel/SKILL.md" -OutFile $out
         }
         catch {
-            throw "could not download $Skill from $RawBase ($($_.Exception.Message))"
+            throw "could not download $Rel from $RawBase ($($_.Exception.Message))"
         }
     }
     return $out
@@ -188,8 +210,9 @@ function Write-Target {
 }
 
 function Install-SkillDir([string]$Base) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         if ($DryRun) {
             Write-Host "  would copy $src -> $(Join-Path (Join-Path $Base $skill) 'SKILL.md')"
         }
@@ -203,8 +226,9 @@ function Install-SkillDir([string]$Base) {
 }
 
 function Install-Codex([string]$Base) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         $desc = ConvertTo-YamlValue (Get-SkillDescription $src)
         $body = Get-SkillBody $src
         $content = "---`ndescription: $desc`n---`n`n$body"
@@ -213,8 +237,9 @@ function Install-Codex([string]$Base) {
 }
 
 function Install-Gemini([string]$Base) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         $desc = ConvertTo-TomlValue (Get-SkillDescription $src)
         $body = Get-SkillBody $src
         $content = "description = `"$desc`"`nprompt = '''`n$body`nUser request (may be empty): {{args}}`n'''`n"
@@ -223,8 +248,9 @@ function Install-Gemini([string]$Base) {
 }
 
 function Install-Cursor([string]$Base) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         $desc = ConvertTo-YamlValue (Get-SkillDescription $src)
         $body = Get-SkillBody $src
         $content = "---`ndescription: $desc`nalwaysApply: false`n---`n`n$body"
@@ -233,15 +259,17 @@ function Install-Cursor([string]$Base) {
 }
 
 function Install-Windsurf([string]$Base) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         Write-Target -Path (Join-Path $Base "$skill.md") -Content (Get-SkillBody $src)
     }
 }
 
 function Install-Copilot([string]$Base) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         $body = Get-SkillBody $src
         $content = "---`napplyTo: `"**`"`n---`n`n$body"
         Write-Target -Path (Join-Path $Base "$skill.instructions.md") -Content $content
@@ -249,8 +277,9 @@ function Install-Copilot([string]$Base) {
 }
 
 function Install-Prompts([string]$Base, [string]$Label) {
-    foreach ($skill in $selected) {
-        $src = Get-SkillPath $skill
+    foreach ($rel in $selected) {
+        $skill = Split-Path $rel -Leaf
+        $src = Get-SkillPath $rel
         $body = Get-SkillBody $src
         $content = $body + "`n<!-- Installed for $Label from https://github.com/$Repo -->`n"
         Write-Target -Path (Join-Path $Base "$skill.md") -Content $content
@@ -272,14 +301,22 @@ if (-not $Tool) {
     exit 1
 }
 
-$selected = $AllSkills
+$selected = $script:Available
 if ($Skills) {
-    $selected = @($Skills.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    foreach ($skill in $selected) {
-        if ($AllSkills -notcontains $skill) {
-            Write-Host "error: unknown skill: $skill (choose from: $($AllSkills -join ', '))"
+    $selected = @()
+    foreach ($want in ($Skills.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+        $match = $null
+        foreach ($rel in $script:Available) {
+            if ($rel -eq $want -or (Split-Path $rel -Leaf) -eq $want) {
+                $match = $rel
+                break
+            }
+        }
+        if (-not $match) {
+            Write-Host "error: unknown skill: $want (choose from: $($script:Available -join ', '))"
             exit 1
         }
+        $selected += $match
     }
 }
 

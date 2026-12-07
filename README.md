@@ -1,18 +1,22 @@
 # AI Skills
 
-**A growing library of portable AI skills: launch audits and UI/UX patterns today, game design tips next. Works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
+**A growing library of portable AI skills, grouped by category: launch audits, UI/UX patterns, game design, and a video-to-skill workflow. Works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
 
 No API keys and no runtime for the audit skills. They are plain markdown; `install.sh` (bash) and `install.ps1` (PowerShell) convert them into whatever format your AI tool actually reads. The one exception is `create-skill`, which shells out to `yt-dlp` to pull the video it learns from.
 
 ```
 skills/
-├── prelaunch-audit/    12 launch checks (404, SEO, OG, analytics ...)
-├── legal-trust-audit/  20 legal / trust checks (policies, consent, dark patterns ...)
-├── micro-interactions/ motion, feedback and interaction laws
-├── form-ux/            labels, errors, progress, selected and disabled states
-├── ux-flows/           stable actions, scroll, empty states, readable text
-├── create-skill/       video to skill: yt-dlp, transcripts, authoring rules
-└── ...                 game design and more as they land
+├── launch/              ship-readiness and legal/trust audits
+│   ├── prelaunch-audit/     12 launch checks (404, SEO, OG, analytics ...)
+│   └── legal-trust-audit/   20 legal / trust checks (policies, consent ...)
+├── ui-ux/               interface craft
+│   ├── micro-interactions/  motion, feedback and interaction laws
+│   ├── form-ux/             labels, errors, progress, selected states
+│   └── ux-flows/            stable actions, scroll, empty states
+├── game-design/
+│   └── impact-feedback/     hit flash, sound, shake, hitstop, kill beats
+└── meta/
+    └── create-skill/        video to skill: yt-dlp, transcripts, authoring
 install.sh              bash installer
 install.ps1             PowerShell installer
 ```
@@ -21,14 +25,15 @@ install.ps1             PowerShell installer
 
 Every skill is a self-contained workflow: what to inspect, what evidence to collect, what it may change, and how to know it is done.
 
-| Skill | Use it when | It checks |
-|-------|-------------|-----------|
-| **`prelaunch-audit`** | You are about to launch a site or app, or the SEO / 404 / Open Graph / analytics setup feels unfinished. | Custom 404, CTA above the fold, per-page title and meta description, Open Graph image, favicon set, `robots.txt`, `sitemap.xml`, alt text, loading states, privacy policy page, analytics installed. |
-| **`legal-trust-audit`** | You need the "don't get sued" pass: policies, cookie banner, checkout, claims, accessibility, deletion requests. | 20 items: privacy policy, terms, refunds, cookies, consent banner, form consents, data minimization, third-party SDKs, dark patterns, hidden fees, fake reviews, unsupported claims, alt text, contrast, keyboard access, business details, minors, unsubscribe, asset licenses, data deletion. |
-| **`micro-interactions`** | The UI feels static, janky or over-animated, or you are polishing a key flow. | Confirmation pulse, shared-element expansion, icon crossfade, rubber-band edges, masked reveals, focus staging, animation frequency, plus Fitts, Hick and Doherty's laws. |
-| **`form-ux`** | Users get stuck, submit twice, or cannot tell what went wrong. | Labels above inputs, errors that explain the fix, multi-step progress, obvious selected states, explained disabled buttons, separated destructive actions. |
-| **`ux-flows`** | A flow feels jumpy, users lose their place, or long copy is hard to read. | Stable primary action, preserved scroll position, empty states that teach, readable line length. |
-| **`create-skill`** | A reel, talk or tutorial teaches a repeatable method you want to keep. | Pulls the video with `yt-dlp`, transcribes it (captions first, `whisper.cpp` when there are none), distils the method with timestamps, then writes or updates a skill and registers it in both installers. |
+| Category | Skill | Use it when | It checks |
+|----------|-------|-------------|-----------|
+| `launch` | **`prelaunch-audit`** | You are about to launch a site or app, or the SEO / 404 / Open Graph / analytics setup feels unfinished. | Custom 404, CTA above the fold, per-page title and meta description, Open Graph image, favicon set, `robots.txt`, `sitemap.xml`, alt text, loading states, privacy policy page, analytics installed. |
+| `launch` | **`legal-trust-audit`** | You need the "don't get sued" pass: policies, cookie banner, checkout, claims, accessibility, deletion requests. | 20 items: privacy policy, terms, refunds, cookies, consent banner, form consents, data minimization, third-party SDKs, dark patterns, hidden fees, fake reviews, unsupported claims, alt text, contrast, keyboard access, business details, minors, unsubscribe, asset licenses, data deletion. |
+| `ui-ux` | **`micro-interactions`** | The UI feels static, janky or over-animated, or you are polishing a key flow. | Confirmation pulse, shared-element expansion, icon crossfade, rubber-band edges, masked reveals, focus staging, animation frequency, plus Fitts, Hick and Doherty's laws. |
+| `ui-ux` | **`form-ux`** | Users get stuck, submit twice, or cannot tell what went wrong. | Labels above inputs, errors that explain the fix, multi-step progress, obvious selected states, explained disabled buttons, separated destructive actions. |
+| `ui-ux` | **`ux-flows`** | A flow feels jumpy, users lose their place, or long copy is hard to read. | Stable primary action, preserved scroll position, empty states that teach, readable line length. |
+| `game-design` | **`impact-feedback`** | Attacks deal damage but feel weightless or mushy, or every hit feels identical. | Hit flash, frame-synced impact sound, directional particles, knockback on both bodies, screen shake, hitstop, and a distinct kill beat — each scaled by attack weight. |
+| `meta` | **`create-skill`** | A reel, talk or tutorial teaches a repeatable method you want to keep. | Pulls the video with `yt-dlp`, transcribes it (captions first, `whisper.cpp` when there are none), distils the method with timestamps, then writes or updates a skill and registers it in both installers. |
 
 The launch and legal audits read the repo **and** the live site, fix the mechanical gaps, and return a risk-ranked report. The UI/UX skills inspect components, CSS, copy and flows, then fix the interaction details. None of them invent your business details or claim you are compliant.
 
@@ -46,7 +51,7 @@ The two checklists that started the library.
 The library is intentionally broader than launch audits. Planned additions include:
 
 - **Deeper UI/UX coverage** — navigation, responsive layout, data density, design systems, and motion guidelines.
-- **Game design tips and tricks** — core loops, difficulty curves, feedback and juice, progression, economy, playtesting, and retention done ethically.
+- **More game design** — `impact-feedback` is the first; core loops, difficulty curves, progression, economy, playtesting, and retention done ethically are next.
 - **More audits and playbooks** — performance, accessibility, content, and platform-specific launch checks as they become useful.
 
 The installers will grow with the library; each new skill follows the same `skills/<name>/SKILL.md` format.
@@ -261,16 +266,18 @@ The output is deliberately short: a table, the fixes made, the decisions you owe
 
 ## How it works
 
-- `skills/<name>/SKILL.md` is the single source of truth: YAML frontmatter (`name`, `description`) plus the instructions.
+- `skills/<category>/<name>/SKILL.md` is the single source of truth: YAML frontmatter (`name`, `description`) plus the instructions.
+- Both installers discover skills from that tree, so a new category or skill needs no installer edit when you run them from a clone.
 - `install.sh` and `install.ps1` copy or convert that file into each tool's native format — skill folder, Codex prompt, Gemini TOML command, Cursor rule, Windsurf workflow, Copilot instruction, or paste-ready system prompt.
 - Frontmatter is stripped where the tool does not expect it, and descriptions are quoted correctly for each format.
 - Skill bodies are plain English workflows, so a model does not need a specific vendor, SDK, or plugin runtime.
 
 ## Adding a skill
 
-1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter and a self-contained workflow.
-2. Add the name to `ALL_SKILLS` in both `install.sh` and `install.ps1`.
-3. Run `./install.sh --tool all --dry-run` (or `.\install.ps1 -Tool all -DryRun`) to check the install paths.
+1. Pick a category (`launch`, `ui-ux`, `game-design`, `meta`, or a new one) and create `skills/<category>/<name>/SKILL.md` with `name` and `description` frontmatter and a self-contained workflow.
+2. Run `./install.sh --list` (or `.\install.ps1 -List`). Both installers scan `skills/*/*/SKILL.md`, so a clone picks the skill up with no code change.
+3. Installing over `curl | bash` has no tree to scan: if the skill must be installable that way, add its `category/name` path to `SKILL_PATHS` in `install.sh` and `$SkillPaths` in `install.ps1`.
+4. Run `./install.sh --tool all --dry-run` (or `.\install.ps1 -Tool all -DryRun`) to check the install paths.
 
 Keep a skill focused on one job, tell the model what evidence to collect, and define what "done" means. See the existing skills for the pattern.
 
