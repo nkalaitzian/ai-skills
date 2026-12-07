@@ -1,0 +1,218 @@
+# AI Skills
+
+**Two portable audit skills that finalize an app or website before it ships. One repo, works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
+
+No API keys, no runtime, no dependencies. Skills are plain markdown; `install.sh` converts them into whatever format your AI tool actually reads.
+
+```
+skills/
+├── prelaunch-audit/    12 launch checks (404, SEO, OG, analytics ...)
+└── legal-trust-audit/  20 legal / trust checks (policies, consent, dark patterns ...)
+```
+
+## What's inside
+
+| Skill | Use it when | It checks |
+|-------|-------------|-----------|
+| **`prelaunch-audit`** | You are about to launch a site or app, or the SEO / 404 / Open Graph / analytics setup feels unfinished. | Custom 404, CTA above the fold, per-page title and meta description, Open Graph image, favicon set, `robots.txt`, `sitemap.xml`, alt text, loading states, privacy policy page, analytics installed. |
+| **`legal-trust-audit`** | You need the "don't get sued" pass: policies, cookie banner, checkout, claims, accessibility, deletion requests. | 20 items: privacy policy, terms, refunds, cookies, consent banner, form consents, data minimization, third-party SDKs, dark patterns, hidden fees, fake reviews, unsupported claims, alt text, contrast, keyboard access, business details, minors, unsubscribe, asset licenses, data deletion. |
+
+Each skill reads the repo **and** the live site, fixes the mechanical gaps, drafts what needs a human, and returns a short risk-ranked report. It never invents your business details or claims you are compliant.
+
+<div align="center">
+  <img src="assets/checklists/prelaunch-12.png" width="330" alt="12-point prelaunch checklist">
+  <img src="assets/checklists/legal-20.png" width="330" alt="20-point legal and trust checklist">
+</div>
+
+## Quick start
+
+```bash
+git clone https://github.com/nkalaitzian/ai-skills.git
+cd ai-skills
+./install.sh --list          # skills and supported tools
+./install.sh --tool claude   # install for your tool
+```
+
+Or run the installer without cloning:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nkalaitzian/ai-skills/main/install.sh | bash -s -- --tool claude
+```
+
+Requires `bash` and `curl` (macOS, Linux, WSL, or Git Bash on Windows). Add `--dry-run` to see every path before anything is written.
+
+## Install per model
+
+| Tool | Command | Installs to | Invoke with |
+|------|---------|-------------|-------------|
+| Claude Code | `./install.sh --tool claude` | `~/.claude/skills/<skill>/SKILL.md` | "Run a prelaunch audit on this site" |
+| OpenAI Codex CLI | `./install.sh --tool codex` | `~/.codex/prompts/<skill>.md` | `/prelaunch-audit`, `/legal-trust-audit` |
+| Gemini CLI | `./install.sh --tool gemini` | `~/.gemini/commands/<skill>.toml` | `/prelaunch-audit` |
+| ChatGPT | `./install.sh --tool chatgpt` | `./ai-skills-prompts/<skill>.md` | Paste into Custom GPT / Project / API system prompt |
+| DeepSeek | `./install.sh --tool deepseek` | `./ai-skills-prompts/<skill>.md` | Paste into system prompt |
+| Cursor | `./install.sh --tool cursor` (from project root) | `./.cursor/rules/<skill>.mdc` | Ask the agent to run the audit |
+| Windsurf | `./install.sh --tool windsurf` | `./.windsurf/workflows/<skill>.md` | `/prelaunch-audit` |
+| GitHub Copilot | `./install.sh --tool copilot` | `./.github/instructions/<skill>.instructions.md` | Ask Copilot Chat to run the audit |
+| Orca | `./install.sh --tool orca` | `./skills/<skill>/SKILL.md` | Ask the bot to run the audit |
+| Any other LLM | `./install.sh --tool generic` | `./ai-skills-prompts/<skill>.md` | Paste as system prompt |
+
+### Claude Code
+
+```bash
+./install.sh --tool claude
+```
+
+Installs both skills as personal skills. Restart Claude Code, run `/skills` to confirm, then ask:
+
+> Run a prelaunch audit on this repo and the deployed URL https://example.com
+
+For project-only skills (shared with a team through git):
+
+```bash
+./install.sh --tool claude --dir .claude/skills
+```
+
+### ChatGPT
+
+```bash
+./install.sh --tool chatgpt --project ~/code/my-site
+```
+
+Then use one of these:
+
+- **Custom GPT:** paste `ai-skills-prompts/prelaunch-audit.md` into *Configure → Instructions*.
+- **Project:** paste it into the Project's instructions.
+- **API:** send the file contents as the `system` message, then send your repo or URL as the user message.
+
+ChatGPT cannot edit your repo by itself; it will return the audit and the exact patches. Paste them back, or run the same skill in a coding tool.
+
+### DeepSeek
+
+```bash
+./install.sh --tool deepseek
+```
+
+Paste `ai-skills-prompts/legal-trust-audit.md` into the system prompt (API) or the first message of a chat. DeepSeek has no skills directory, so the prompt *is* the install. Same approach works for Grok, Mistral, Llama, Qwen, and local models.
+
+### OpenAI Codex CLI
+
+```bash
+./install.sh --tool codex
+```
+
+Restart Codex, then run `/prelaunch-audit` or `/legal-trust-audit` from a project. Codex reads `~/.codex/prompts/`.
+
+### Gemini CLI
+
+```bash
+./install.sh --tool gemini
+```
+
+Restart Gemini CLI, then run `/prelaunch-audit`. Extra context after the command is passed to the skill as `{{args}}`.
+
+### Cursor
+
+```bash
+cd ~/code/my-site
+~/code/ai-skills/install.sh --tool cursor
+```
+
+Adds project rules under `.cursor/rules/`. Cursor picks them up automatically; ask *"run a prelaunch audit on this project"*. Commit the files if the whole team should have them.
+
+### Windsurf
+
+```bash
+cd ~/code/my-site
+~/code/ai-skills/install.sh --tool windsurf
+```
+
+Adds project workflows under `.windsurf/workflows/`, invoked as `/prelaunch-audit`.
+
+### GitHub Copilot
+
+```bash
+cd ~/code/my-site
+~/code/ai-skills/install.sh --tool copilot
+```
+
+Writes `.github/instructions/<skill>.instructions.md` with `applyTo: "**"`. Ask Copilot Chat to run the audit; commit the files to share with the repo.
+
+### Any other model
+
+```bash
+./install.sh --tool generic
+```
+
+Writes plain paste-ready prompts. If your tool supports a rules or instructions file (`.cursorrules`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`), paste the skill body there.
+
+## Options
+
+```bash
+./install.sh --tool all                         # Claude + Codex + Gemini + prompts
+./install.sh --tool claude --skills prelaunch-audit
+./install.sh --tool cursor --project ../my-site
+./install.sh --tool codex --dir /tmp/skills     # custom destination
+./install.sh --tool claude --dry-run
+```
+
+| Flag | Meaning |
+|------|---------|
+| `--tool`, `-t` | Target: `claude`, `codex`, `gemini`, `cursor`, `windsurf`, `copilot`, `chatgpt`, `deepseek`, `generic`, `orca`, `all`. |
+| `--skills`, `-s` | Comma-separated subset: `prelaunch-audit,legal-trust-audit`. |
+| `--project`, `-p` | Project root for Cursor / Windsurf / Copilot / prompt output. Default: current directory. |
+| `--dir`, `-d` | Destination directory override. |
+| `--dry-run` | Print paths, write nothing. |
+| `--list` | Show skills and tools. |
+
+## What a run looks like
+
+The skill starts by mapping the stack and the public routes, then checks every item and records evidence (`file:line` or URL + status). It fixes what is safe, asks before touching analytics IDs, prices, or legal wording, and ends with:
+
+```markdown
+## Prelaunch audit - example.com - 2025-12-07
+
+| # | Check | Status | Evidence | Fix |
+|---|-------|--------|----------|-----|
+| 1 | Custom 404 | FAIL | host default page on /nope | add app/not-found.tsx |
+| 3 | Title per page | PARTIAL | 8 routes share one title | generateMetadata per route |
+| 5 | Open Graph | FAIL | og.png returns 404 | add public/og.png (1200x630) |
+...
+
+### Fixed in this pass
+- app/not-found.tsx, app/sitemap.ts, footer privacy link
+
+### Needs a human decision
+- [ ] Analytics vendor and ID
+- [ ] Legal review of the drafted privacy policy
+
+### Remaining work, prioritized
+1. ...
+```
+
+The output is deliberately short: a table, the fixes made, the decisions you owe, and what is left.
+
+## How it works
+
+- `skills/<name>/SKILL.md` is the single source of truth: YAML frontmatter (`name`, `description`) plus the instructions.
+- `install.sh` copies or converts that file into each tool's native format — skill folder, Codex prompt, Gemini TOML command, Cursor rule, Windsurf workflow, Copilot instruction, or paste-ready system prompt.
+- Frontmatter is stripped where the tool does not expect it, and descriptions are quoted correctly for each format.
+- Skill bodies are plain English workflows, so a model does not need a specific vendor, SDK, or plugin runtime.
+
+## Adding a skill
+
+1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter and a self-contained workflow.
+2. Add the name to `ALL_SKILLS` in `install.sh`.
+3. Run `./install.sh --tool all --dry-run` to check the install paths.
+
+Keep a skill focused on one job, tell the model what evidence to collect, and define what "done" means. See the existing two for the pattern.
+
+## Safety and scope
+
+- **Not legal advice.** `legal-trust-audit` is an engineering and content checklist. Policies it drafts are marked `DRAFT` and must be reviewed by a qualified lawyer for your jurisdiction. It will never call your product "compliant" or "certified".
+- The skills do not upload your code anywhere. They run inside the model or agent you already use.
+- No secrets are stored. Placeholders (`[PLACEHOLDER: legal entity]`) are used instead of invented facts.
+- `install.sh` only writes the paths printed by `--dry-run`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
