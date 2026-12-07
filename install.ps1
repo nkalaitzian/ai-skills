@@ -4,9 +4,9 @@
 AI Skills installer for Windows PowerShell.
 
 .DESCRIPTION
-Installs AI skills into the AI tool you use. Ships with the prelaunch-audit
-and legal-trust-audit skills today; the library grows from there. Mirrors
-install.sh, with the same tools and destinations.
+Installs AI skills into the AI tool you use. Ships with launch audits and
+UI/UX patterns today; game design and more next. Mirrors install.sh, with the
+same tools and destinations.
 
 .EXAMPLE
 .\install.ps1 -Tool claude
@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 $Repo    = 'nkalaitzian/ai-skills'
 $Branch  = 'main'
 $RawBase = "https://raw.githubusercontent.com/$Repo/$Branch"
-$AllSkills = @('prelaunch-audit', 'legal-trust-audit')
+$AllSkills = @('prelaunch-audit', 'legal-trust-audit', 'micro-interactions', 'form-ux', 'ux-flows')
 $script:TmpDir = $null
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 
@@ -45,7 +45,7 @@ function Show-Usage {
 AI Skills installer (PowerShell)
 
 Install AI skills into the tool you use to build websites, apps, and games.
-Ships with the prelaunch and legal/trust audits today; the library grows from there.
+Ships with launch audits and UI/UX patterns today; game design and more next.
 
 Usage:
   .\install.ps1 -Tool <tool> [options]
@@ -68,8 +68,7 @@ Options:
   -Dir <path>         Override the destination directory.
   -Project <path>     Project root for Cursor/Windsurf/Copilot and prompts
                       (default: current directory).
-  -Skills <names>     Comma-separated subset: prelaunch-audit,legal-trust-audit
-                      (default: both).
+  -Skills <names>     Comma-separated subset of skills (see -List).
   -DryRun             Print what would be written, change nothing.
   -List               List skills and tools.
   -Help               Show this help.
@@ -90,6 +89,15 @@ Skills:
                      patterns, hidden fees, fake reviews, claims, accessibility,
                      business details, minors, unsubscribe, asset licenses,
                      data deletion. Not legal advice.
+  micro-interactions Motion and feedback: confirmation pulse, shared-element
+                     expansion, icon crossfade, rubber-band edges, masked
+                     reveals, focus staging, animation frequency, Fitts, Hick
+                     and Doherty's laws.
+  form-ux            Labels, errors that explain the fix, step progress,
+                     selected states, explained disabled buttons, separated
+                     destructive actions.
+  ux-flows           Stable primary action, preserved scroll position, empty
+                     states that teach, readable line length.
 
 Tools:
   claude, codex, gemini, cursor, windsurf, copilot, chatgpt, deepseek,
@@ -97,7 +105,7 @@ Tools:
 
 Examples:
   .\install.ps1 -Tool claude
-  .\install.ps1 -Tool codex -Skills prelaunch-audit
+  .\install.ps1 -Tool codex -Skills prelaunch-audit,form-ux
   .\install.ps1 -Tool cursor -Project ..\my-site
   .\install.ps1 -Tool all -DryRun
 "@
@@ -291,12 +299,12 @@ try {
         'codex' {
             $base = if ($Dir) { $Dir } else { Join-Path $homeDir '.codex\prompts' }
             Install-Codex $base
-            Write-Host 'Done. In Codex CLI, run /prelaunch-audit or /legal-trust-audit.'
+            Write-Host 'Done. In Codex CLI, run /<skill-name> (for example /prelaunch-audit).'
         }
         'gemini' {
             $base = if ($Dir) { $Dir } else { Join-Path $homeDir '.gemini\commands' }
             Install-Gemini $base
-            Write-Host 'Done. In Gemini CLI, run /prelaunch-audit or /legal-trust-audit.'
+            Write-Host 'Done. In Gemini CLI, run /<skill-name> (for example /prelaunch-audit).'
         }
         'cursor' {
             $base = if ($Dir) { $Dir } else { Join-Path $Project '.cursor\rules' }
@@ -306,7 +314,7 @@ try {
         'windsurf' {
             $base = if ($Dir) { $Dir } else { Join-Path $Project '.windsurf\workflows' }
             Install-Windsurf $base
-            Write-Host 'Done. In Windsurf, run /prelaunch-audit or /legal-trust-audit.'
+            Write-Host 'Done. In Windsurf, run /<skill-name> (for example /prelaunch-audit).'
         }
         'copilot' {
             $base = if ($Dir) { $Dir } else { Join-Path $Project '.github\instructions' }

@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./install.sh --tool claude
-#   ./install.sh --tool codex --skills prelaunch-audit
+#   ./install.sh --tool codex --skills prelaunch-audit,form-ux
 #   ./install.sh --tool cursor --project ~/code/my-site
 #   ./install.sh --tool all
 #
@@ -13,7 +13,7 @@ set -euo pipefail
 REPO="nkalaitzian/ai-skills"
 BRANCH="main"
 RAW="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-ALL_SKILLS="prelaunch-audit legal-trust-audit"
+ALL_SKILLS="prelaunch-audit legal-trust-audit micro-interactions form-ux ux-flows"
 
 TOOL=""
 TARGET_DIR=""
@@ -26,7 +26,7 @@ usage() {
 AI Skills installer
 
 Install AI skills into the tool you use to build websites, apps, and games.
-Ships with the prelaunch and legal/trust audits today; the library grows from there.
+Ships with launch audits and UI/UX patterns today; game design and more next.
 
 Usage:
   ./install.sh --tool <tool> [options]
@@ -49,7 +49,7 @@ Options:
   --dir, -d <path>      Override the destination directory.
   --project, -p <path>  Project root for Cursor/Windsurf/Copilot and prompts
                         (default: current directory).
-  --skills, -s <names>  Comma-separated subset: prelaunch-audit,legal-trust-audit
+  --skills, -s <names>  Comma-separated subset of skills (see --list).
                         (default: both).
   --dry-run             Print what would be written, change nothing.
   --list                List skills and tools.
@@ -71,6 +71,15 @@ Skills:
                      patterns, hidden fees, fake reviews, claims, accessibility,
                      business details, minors, unsubscribe, asset licenses,
                      data deletion. Not legal advice.
+  micro-interactions Motion and feedback: confirmation pulse, shared-element
+                     expansion, icon crossfade, rubber-band edges, masked
+                     reveals, focus staging, animation frequency, Fitts, Hick
+                     and Doherty's laws.
+  form-ux            Labels, errors that explain the fix, step progress,
+                     selected states, explained disabled buttons, separated
+                     destructive actions.
+  ux-flows           Stable primary action, preserved scroll position, empty
+                     states that teach, readable line length.
 
 Tools:
   claude, codex, gemini, cursor, windsurf, copilot, chatgpt, deepseek,
@@ -78,7 +87,7 @@ Tools:
 
 Examples:
   ./install.sh --tool claude
-  ./install.sh --tool codex --skills prelaunch-audit
+  ./install.sh --tool codex --skills prelaunch-audit,form-ux
   ./install.sh --tool cursor --project ../my-site
   ./install.sh --tool all --dry-run
 EOF
@@ -289,11 +298,11 @@ case "$TOOL" in
     ;;
   codex)
     install_codex "$(expand_dir "${TARGET_DIR:-$HOME/.codex/prompts}")"
-    echo "Done. In Codex CLI, run /prelaunch-audit or /legal-trust-audit."
+    echo "Done. In Codex CLI, run /<skill-name> (for example /prelaunch-audit)."
     ;;
   gemini)
     install_gemini "$(expand_dir "${TARGET_DIR:-$HOME/.gemini/commands}")"
-    echo "Done. In Gemini CLI, run /prelaunch-audit or /legal-trust-audit."
+    echo "Done. In Gemini CLI, run /<skill-name> (for example /prelaunch-audit)."
     ;;
   cursor)
     install_cursor "$(expand_dir "${TARGET_DIR:-$PROJECT_DIR/.cursor/rules}")"
@@ -301,7 +310,7 @@ case "$TOOL" in
     ;;
   windsurf)
     install_windsurf "$(expand_dir "${TARGET_DIR:-$PROJECT_DIR/.windsurf/workflows}")"
-    echo "Done. In Windsurf, run /prelaunch-audit or /legal-trust-audit."
+    echo "Done. In Windsurf, run /<skill-name> (for example /prelaunch-audit)."
     ;;
   copilot)
     install_copilot "$(expand_dir "${TARGET_DIR:-$PROJECT_DIR/.github/instructions}")"
