@@ -1,6 +1,6 @@
 # AI Skills
 
-**A growing library of portable AI skills, grouped by category: launch audits, UI/UX patterns, game design, and a video-to-skill workflow. Works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
+**A growing library of portable AI skills, grouped by category: launch audits, UI/UX patterns, game design and game foundations, and a video-to-skill workflow. Works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
 
 No API keys and no runtime for the audit skills. They are plain markdown; `install.sh` (bash) and `install.ps1` (PowerShell) convert them into whatever format your AI tool actually reads. The one exception is `create-skill`, which shells out to `yt-dlp` to pull the video it learns from.
 
@@ -14,7 +14,8 @@ skills/
 │   ├── form-ux/             labels, errors, progress, selected states
 │   └── ux-flows/            stable actions, scroll, empty states
 ├── game-design/
-│   └── impact-feedback/     hit flash, sound, shake, hitstop, kill beats
+│   ├── impact-feedback/     hit flash, sound, shake, hitstop, kill beats
+│   └── game-foundations/    Jolt, Terrain3D, Effekseer, Voxel Tools, Recast
 └── meta/
     ├── create-skill/        video to skill: yt-dlp, transcripts, authoring
     └── setup-companions/    detect and suggest the two companion packs
@@ -35,6 +36,7 @@ Every skill is a self-contained workflow: what to inspect, what evidence to coll
 | `ui-ux` | **`form-ux`** | Users get stuck, submit twice, or cannot tell what went wrong. | Labels above inputs, errors that explain the fix, multi-step progress, obvious selected states, explained disabled buttons, separated destructive actions. |
 | `ui-ux` | **`ux-flows`** | A flow feels jumpy, users lose their place, or long copy is hard to read. | Stable primary action, preserved scroll position, empty states that teach, readable line length. |
 | `game-design` | **`impact-feedback`** | Attacks deal damage but feel weightless or mushy, or every hit feels identical. | Hit flash, frame-synced impact sound, directional particles, knockback on both bodies, screen shake, hitstop, and a distinct kill beat — each scaled by attack weight. |
+| `game-design` | **`game-foundations`** | You are starting a 3D game with a coding agent, or physics, terrain, particles, digging or NPC pathfinding are being written from scratch. | Jolt physics, Terrain3D landscapes, Effekseer particle effects, Voxel Tools destruction, Recast navigation, the agent reading the pinned source, and one implementation per subsystem. |
 | `meta` | **`create-skill`** | A reel, talk or tutorial teaches a repeatable method you want to keep. | Pulls the video with `yt-dlp`, transcribes it (captions first, `whisper.cpp` when there are none), distils the method with timestamps, then writes or updates a skill and registers it in both installers. |
 | `meta` | **`setup-companions`** | You want the two companion behavior packs this library is built to run with, or the agent's diffs and answers feel bloated. | Detects whether `ponytail` and `i-have-adhd` are installed, proposes the exact upstream command for your tool, installs only when told to, verifies by behaviour, and records the decision. |
 

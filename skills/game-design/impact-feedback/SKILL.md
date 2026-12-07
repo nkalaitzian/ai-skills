@@ -7,7 +7,7 @@ description: Make combat hits feel like they land: hit flash, frame-synced impac
 
 A hit that deals damage but does not *feel* like damage is a spreadsheet event. The five channels below are cheap, independent, and stack: each one adds a read, and skipping any of them flattens the whole exchange. This skill audits a combat hit, fixes the missing channels, and tunes them so light and heavy attacks are distinguishable at a glance.
 
-The five core checks come from a 30-second reel by Egor (`@vasilev.yegor`, "How to make a punch juicy"); timestamps below point back to it. Frame counts are starting points to tune, not laws.
+Frame counts are starting points to tune, not laws.
 
 ## Ground rules
 
@@ -28,13 +28,13 @@ The five core checks come from a 30-second reel by Egor (`@vasilev.yegor`, "How 
 
 | # | Check | Passing looks like | Common failure |
 |---|-------|--------------------|----------------|
-| 1 | Hit flash | Target flashes near-white for 2-3 frames on the contact frame, then returns to its normal tint (video 0:05) | No flash; a flash that lasts a quarter second and reads as a status effect; a color that blends into the sprite |
-| 2 | Frame-synced impact sound | A sharp, short sound starts on the exact frame of contact (video 0:08) | Sound scheduled from the animation event a frame or two late; a long tail that smears the next hit; one sound shared by every attack |
-| 3 | Directional particles | A burst travels along the hit vector, with a small spread, and dies within ~0.3s (video 0:12) | Particles spraying uniformly in all directions; a slow plume that reads as smoke; nothing spawned at the contact point |
-| 4 | Knockback, both bodies | Target is pushed along the hit vector; the attacker recoils a fraction of that (video 0:16) | Target slides like it is on ice; attacker rooted and inert; knockback so large it breaks collision or level walls |
-| 5 | Screen shake | A small decaying camera shake on impact, optionally scaled by weight (video 0:20) | No shake at all; a large shake that makes text and UI unreadable; shake on every tick of a damage-over-time effect |
-| 6 | Hitstop | The game freezes for a few frames on contact, then resumes, with input still queued (video 0:24) | No freeze, so the hit passes through; a freeze long enough to feel like lag; inputs dropped during the stop |
-| 7 | Kill beat | The killing blow reads differently: a pop, a burst, a death animation distinct from the normal hit (video 0:25) | Enemy silently disappears or crumples with the same feedback as a regular hit |
+| 1 | Hit flash | Target flashes near-white for 2-3 frames on the contact frame, then returns to its normal tint | No flash; a flash that lasts a quarter second and reads as a status effect; a color that blends into the sprite |
+| 2 | Frame-synced impact sound | A sharp, short sound starts on the exact frame of contact | Sound scheduled from the animation event a frame or two late; a long tail that smears the next hit; one sound shared by every attack |
+| 3 | Directional particles | A burst travels along the hit vector, with a small spread, and dies within ~0.3s | Particles spraying uniformly in all directions; a slow plume that reads as smoke; nothing spawned at the contact point |
+| 4 | Knockback, both bodies | Target is pushed along the hit vector; the attacker recoils a fraction of that | Target slides like it is on ice; attacker rooted and inert; knockback so large it breaks collision or level walls |
+| 5 | Screen shake | A small decaying camera shake on impact, optionally scaled by weight | No shake at all; a large shake that makes text and UI unreadable; shake on every tick of a damage-over-time effect |
+| 6 | Hitstop | The game freezes for a few frames on contact, then resumes, with input still queued | No freeze, so the hit passes through; a freeze long enough to feel like lag; inputs dropped during the stop |
+| 7 | Kill beat | The killing blow reads differently: a pop, a burst, a death animation distinct from the normal hit | Enemy silently disappears or crumples with the same feedback as a regular hit |
 
 ## Step 3 - Implement
 

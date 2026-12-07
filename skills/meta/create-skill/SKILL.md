@@ -10,11 +10,11 @@ A video is a source, not the product. The deliverable is a skill that stands alo
 ## Ground rules
 
 - Transcribe before writing. Never build a skill from a title, thumbnail, chapter list or comment-section summary.
-- The video's claims stay the author's. Keep their numbers, thresholds and terminology, and cite the timestamp (`12:41`) next to each one.
-- Do not invent steps the video does not teach. A gap is a gap: mark it `[GAP: the video does not cover ...]`.
+- The video's claims stay the author's. Keep their numbers, thresholds and terminology, but do not name the video, its author or timestamps in the finished skill: it must read as a standalone method.
+- Do not invent steps the video does not teach. A gap is a gap: mark it `[GAP: <what is not covered>]`.
 - One skill, one job. If the video teaches three unrelated things, write three skills or drop the weakest one.
 - Distil, do not dump. A 40-minute talk usually yields 6-12 checks, not a transcript with headers.
-- Respect the source: attributed notes and summaries are fine; do not republish a paid course as a skill.
+- Respect the source: distilled summaries are fine; do not republish a paid course as a skill.
 
 ## Step 0 - Install the tools (once)
 
@@ -105,7 +105,7 @@ Save the transcript next to the skill being produced (`transcripts/<id>.txt`) wi
 Mark up the transcript before drafting:
 
 1. **The promise** - one sentence on what the video claims you will be able to do. If it cannot be tested, the skill cannot either.
-2. **The method** - the numbered steps or rules, in the author's order, each with its timestamp.
+2. **The method** - the numbered steps or rules, in the author's order. Keep timestamps in your notes for traceability; they do not go into the skill.
 3. **Hard numbers** - thresholds, ratios, durations, sizes, counts. These are the most valuable part and the easiest to lose.
 4. **Failure modes** - what the author says goes wrong, and what the fix is. These become the "Common failure" column.
 5. **Code or config** - keep snippets that are portable; drop editor-specific or platform-specific trivia with no transferable rule.
@@ -166,7 +166,7 @@ Rules that keep it shippable:
 - Body 100-220 lines. Aim for 6-12 checks; split the skill if it grows past that. The library runs 96-221 lines, so 220 is the ceiling, not a target.
 - Every check needs observable evidence (a `file:line`, a URL plus status, a screenshot) and a concrete fix.
 - Write imperative, second person. No "we believe", no vendor names in the rules. Use `[PLACEHOLDER: legal entity]` style tokens instead of inventing facts.
-- Attribute borrowed numbers: `(video 12:41)`.
+- Keep borrowed numbers and thresholds, but strip the video name, author and timestamps from the skill: a reader who never saw the source must still be able to run it.
 
 ## Step 5 - Register it
 
