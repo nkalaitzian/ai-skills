@@ -2,12 +2,14 @@
 
 **Two portable audit skills that finalize an app or website before it ships. One repo, works with Claude, ChatGPT, Codex, Gemini, DeepSeek, Cursor, Windsurf, Copilot, or any other model.**
 
-No API keys, no runtime, no dependencies. Skills are plain markdown; `install.sh` converts them into whatever format your AI tool actually reads.
+No API keys, no runtime, no dependencies. Skills are plain markdown; `install.sh` (bash) and `install.ps1` (PowerShell) convert them into whatever format your AI tool actually reads.
 
 ```
 skills/
 ├── prelaunch-audit/    12 launch checks (404, SEO, OG, analytics ...)
 └── legal-trust-audit/  20 legal / trust checks (policies, consent, dark patterns ...)
+install.sh              bash installer
+install.ps1             PowerShell installer
 ```
 
 ## What's inside
@@ -33,13 +35,26 @@ cd ai-skills
 ./install.sh --tool claude   # install for your tool
 ```
 
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/nkalaitzian/ai-skills.git
+cd ai-skills
+.\install.ps1 -List
+.\install.ps1 -Tool claude
+```
+
 Or run the installer without cloning:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nkalaitzian/ai-skills/main/install.sh | bash -s -- --tool claude
 ```
 
-Requires `bash` and `curl` (macOS, Linux, WSL, or Git Bash on Windows). Add `--dry-run` to see every path before anything is written.
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nkalaitzian/ai-skills/main/install.ps1))) -Tool claude
+```
+
+`install.sh` requires `bash` and `curl` (macOS, Linux, WSL, or Git Bash on Windows). `install.ps1` requires Windows PowerShell 5.1+ or PowerShell 7+. Add `--dry-run` / `-DryRun` to see every path before anything is written.
 
 ## Install per model
 
@@ -55,6 +70,34 @@ Requires `bash` and `curl` (macOS, Linux, WSL, or Git Bash on Windows). Add `--d
 | GitHub Copilot | `./install.sh --tool copilot` | `./.github/instructions/<skill>.instructions.md` | Ask Copilot Chat to run the audit |
 | Orca | `./install.sh --tool orca` | `./skills/<skill>/SKILL.md` | Ask the bot to run the audit |
 | Any other LLM | `./install.sh --tool generic` | `./ai-skills-prompts/<skill>.md` | Paste as system prompt |
+
+On Windows, every command above has a PowerShell twin: `.\install.ps1 -Tool <tool>`.
+
+### Windows / PowerShell
+
+`install.ps1` installs the same skills with native Windows paths and writes UTF-8 without a BOM. It supports every target:
+
+```powershell
+.\install.ps1 -List
+.\install.ps1 -Tool claude
+.\install.ps1 -Tool chatgpt -Project C:\code\my-site
+.\install.ps1 -Tool cursor -Project C:\code\my-site
+.\install.ps1 -Tool all
+```
+
+Without cloning:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nkalaitzian/ai-skills/main/install.ps1))) -Tool claude
+```
+
+If script execution is blocked by policy:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Tool claude
+```
+
+Options use the same names as switches: `-Tool`, `-Skills`, `-Project`, `-Dir`, `-DryRun`, `-List`, `-Help`.
 
 ### Claude Code
 
@@ -194,7 +237,7 @@ The output is deliberately short: a table, the fixes made, the decisions you owe
 ## How it works
 
 - `skills/<name>/SKILL.md` is the single source of truth: YAML frontmatter (`name`, `description`) plus the instructions.
-- `install.sh` copies or converts that file into each tool's native format — skill folder, Codex prompt, Gemini TOML command, Cursor rule, Windsurf workflow, Copilot instruction, or paste-ready system prompt.
+- `install.sh` and `install.ps1` copy or convert that file into each tool's native format — skill folder, Codex prompt, Gemini TOML command, Cursor rule, Windsurf workflow, Copilot instruction, or paste-ready system prompt.
 - Frontmatter is stripped where the tool does not expect it, and descriptions are quoted correctly for each format.
 - Skill bodies are plain English workflows, so a model does not need a specific vendor, SDK, or plugin runtime.
 
@@ -202,7 +245,7 @@ The output is deliberately short: a table, the fixes made, the decisions you owe
 
 1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter and a self-contained workflow.
 2. Add the name to `ALL_SKILLS` in `install.sh`.
-3. Run `./install.sh --tool all --dry-run` to check the install paths.
+3. Run `./install.sh --tool all --dry-run` (or `.\install.ps1 -Tool all -DryRun`) to check the install paths.
 
 Keep a skill focused on one job, tell the model what evidence to collect, and define what "done" means. See the existing two for the pattern.
 
@@ -211,7 +254,7 @@ Keep a skill focused on one job, tell the model what evidence to collect, and de
 - **Not legal advice.** `legal-trust-audit` is an engineering and content checklist. Policies it drafts are marked `DRAFT` and must be reviewed by a qualified lawyer for your jurisdiction. It will never call your product "compliant" or "certified".
 - The skills do not upload your code anywhere. They run inside the model or agent you already use.
 - No secrets are stored. Placeholders (`[PLACEHOLDER: legal entity]`) are used instead of invented facts.
-- `install.sh` only writes the paths printed by `--dry-run`.
+- Both installers only write the paths printed by `--dry-run` / `-DryRun`.
 
 ## License
 
