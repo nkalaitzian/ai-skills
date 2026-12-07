@@ -9,7 +9,7 @@ skills/
 ├── launch/              ship-readiness and legal/trust audits
 │   ├── prelaunch-audit/     12 launch checks (404, SEO, OG, analytics ...)
 │   ├── legal-trust-audit/   20 legal / trust checks (policies, consent ...)
-│   └── security-audit/      18 security checks (secrets, authz, supply chain ...)
+│   └── security-audit/      19 security checks (secrets, authz, deps, local-only AI ...)
 ├── android/             Play release, Compose quality, agent setup
 │   ├── play-readiness-audit/   target API, 16 KB, permissions, listing
 │   ├── compose-quality-audit/  state, recomposition, insets, a11y
@@ -37,10 +37,10 @@ Every skill is a self-contained workflow: what to inspect, what evidence to coll
 |----------|-------|-------------|-----------|
 | `launch` | **`prelaunch-audit`** | You are about to launch a site or app, or the SEO / 404 / Open Graph / analytics setup feels unfinished. | Custom 404, CTA above the fold, per-page title and meta description, Open Graph image, favicon set, `robots.txt`, `sitemap.xml`, alt text, loading states, privacy policy page, analytics installed. |
 | `launch` | **`legal-trust-audit`** | You need the "don't get sued" pass: policies, cookie banner, checkout, claims, accessibility, deletion requests. | 20 items: privacy policy, terms, refunds, cookies, consent banner, form consents, data minimization, third-party SDKs, dark patterns, hidden fees, fake reviews, unsupported claims, alt text, contrast, keyboard access, business details, minors, unsubscribe, asset licenses, data deletion. |
-| `launch` | **`security-audit`** | You are about to launch, just added auth or payments, or want a "security check-up" before a review. | 18 items: secrets, object-level access control, authentication, sessions and JWTs, injection and XSS, CSRF/CORS, security headers, TLS, data protection and PII, misconfiguration, supply chain, CI/CD and cloud credentials, API and webhook abuse, uploads, fail-closed errors, logging and alerting, AI/LLM features, mobile hardening. |
+| `launch` | **`security-audit`** | You are about to launch, just added auth or payments, or want a "security check-up" before a review. | 19 items: secrets, object-level access control, authentication, sessions and JWTs, injection and XSS, CSRF/CORS, security headers, TLS, data protection and PII, misconfiguration, library and gem vulnerability audits, supply chain, CI/CD and cloud credentials, API and webhook abuse, uploads, fail-closed errors, logging and alerting, AI/LLM features, AI skill/plugin/MCP vetting (local-only, no egress), mobile hardening. |
 | `android` | **`play-readiness-audit`** | You are submitting an Android app, bumping `targetSdk`, or a Play Console warning needs triage. | 15 items: current target API and behavior changes, 16 KB native libraries, signing and AAB, dangerous permissions, foreground services, data safety and account deletion, edge-to-edge, predictive back, large-screen adaptivity, background work, billing and ads policy, baseline profiles, crash and ANR readiness, store listing, testing tracks and pre-launch report. |
 | `android` | **`compose-quality-audit`** | A Compose screen is janky, loses state, recomposes too much, or is up for review before shipping. | 12 items: state hoisting and UDF, stability and strong skipping, lazy-list keys, side effects, derived state and deferred reads, insets and IME, accessibility, navigation and predictive back, previews, test quality, release performance, code health. |
-| `android` | **`agent-setup`** | An agent works on an Android repo but guesses at commands, skips tests, or reports success without running the app. | A short `AGENTS.md` with real commands and module map, trusted Android skills, a build/test/lint/install/screenshot verification script, hooks that enforce checks and protect tests, and a sample task to prove the loop. |
+| `android` | **`agent-setup`** | An agent works on an Android repo but guesses at commands, skips tests, or reports success without running the app. | A short `AGENTS.md` with real commands and module map, trusted Android skills vetted for local-only behavior, a build/test/lint/install/screenshot verification script, hooks that enforce checks and protect tests, and a sample task to prove the loop. |
 | `ui-ux` | **`micro-interactions`** | The UI feels static, janky or over-animated, or you are polishing a key flow. | Confirmation pulse, shared-element expansion, icon crossfade, rubber-band edges, masked reveals, focus staging, animation frequency, plus Fitts, Hick and Doherty's laws. |
 | `ui-ux` | **`form-ux`** | Users get stuck, submit twice, or cannot tell what went wrong. | Labels above inputs, errors that explain the fix, multi-step progress, obvious selected states, explained disabled buttons, separated destructive actions. |
 | `ui-ux` | **`ux-flows`** | A flow feels jumpy, users lose their place, or long copy is hard to read. | Stable primary action, preserved scroll position, empty states that teach, readable line length. |
@@ -295,6 +295,7 @@ Keep a skill focused on one job, tell the model what evidence to collect, and de
 
 - **Not legal advice.** `legal-trust-audit` is an engineering and content checklist. Policies it drafts are marked `DRAFT` and must be reviewed by a qualified lawyer for your jurisdiction. It will never call your product "compliant" or "certified".
 - The skills do not upload your code anywhere. They run inside the model or agent you already use.
+- `security-audit` vets every AI skill, plugin, or MCP server it suggests before use: its files are read, it is expected to run locally, and any outbound call or remote server must be disclosed and approved. It also audits the project's libraries and gems for known vulnerabilities.
 - No secrets are stored. Placeholders (`[PLACEHOLDER: legal entity]`) are used instead of invented facts.
 - Both installers only write the paths printed by `--dry-run` / `-DryRun`.
 

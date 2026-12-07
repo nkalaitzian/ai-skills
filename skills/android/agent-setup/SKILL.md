@@ -1,6 +1,6 @@
 ---
 name: agent-setup
-description: Make an Android repository productive for AI coding agents. Writes a short AGENTS.md with real build, test and lint commands, installs trusted Android skills, adds a verification loop that builds, installs and inspects the app on a device, and wires hooks that enforce lint and tests and protect test files. Use when starting agent work on an Android codebase, when an agent claims success without verification, or when a team wants consistent agent behavior.
+description: Make an Android repository productive for AI coding agents. Writes a short AGENTS.md with real build, test and lint commands, installs trusted Android skills, vets every skill/plugin/MCP server for local-only behavior, adds a verification loop that builds, installs and inspects the app on a device, and wires hooks that enforce lint and tests and protect test files. Use when starting agent work on an Android codebase, when an agent claims success without verification, or when a team wants consistent agent behavior.
 ---
 
 # Android agent setup
@@ -14,7 +14,7 @@ This skill sets up the harness around the model. It does not write product code.
 - Instructions are probabilities; hooks are guarantees. Anything that must happen every time (format, lint, tests, no edits to test files) belongs in a hook, not a paragraph.
 - Keep `AGENTS.md` short. It is prepended to every request. Put only rules that apply to almost every task, and link to longer docs instead of copying them.
 - Verify on the project, not in the chat. A build, a test, a screenshot, or an `adb` dump is evidence; "I updated the file" is not.
-- Install skills only from sources the user trusts. A skill can contain instructions and scripts the agent will run.
+- Install skills, plugins, and MCP servers only after reviewing what they do. A skill can contain scripts the agent will run. Prefer instruction-only packages with no network access, confirm scripts send no project data out, and treat a remote MCP server as a third-party data processor that needs explicit approval.
 - Do not add an MCP server, CLI, or agent framework the project does not need. Every tool description occupies context.
 - Never weaken tests or checks to make a task pass. If a test is wrong, change it deliberately and say so.
 - Do not commit secrets, device IDs, or local paths that only work on one machine.
@@ -96,37 +96,47 @@ Rules for a good `AGENTS.md`:
 
 Skills hold procedures that only some tasks need. Install the trusted ones and write at most one project skill.
 
-1. Install the official Android skills if the user wants them. They follow the same open format and cover migration and framework procedures this library does not:
+1. Vet every skill, plugin, or MCP server before installing it. A description is not a security review:
 
-```bash
-android skills list
-android skills add edge-to-edge
-android skills add agp-9-upgrade
-android skills add navigation-3
-android skills add r8-analyzer
-android init            # installs the android-cli skill for the harness
-```
+   - Read every file, not just `SKILL.md`: scripts, hooks, manifests, and references. Reject obfuscated code, base64 blobs, and remote installers.
+   - Grep for outbound calls (`curl`, `wget`, `fetch(`, `requests`, `https?://`, `socket`, `ssh`, `telemetry`, `analytics`, `webhook`). A docs link is fine; a runtime upload is not.
+   - Prefer instruction-only skills. If a script must run, confirm it works offline and sends no repo contents, credentials, or device data anywhere.
+   - Check MCP transport: local stdio keeps data on the machine; a remote HTTP/SSE server sends tool inputs to that server. Get explicit approval before enabling a remote server.
+   - Run it once offline or with egress logging and confirm there are no unexpected connections. Pin the commit/version and re-review on update.
 
-2. Add project skills under `.skills/<name>/SKILL.md` or `.agent/skills/<name>/SKILL.md` at the repo root; Android Studio and compatible agents scan those directories. The frontmatter needs only `name` and a description that says what it does and when to use it.
-3. Write one project skill for a recurring task, for example "add a new screen":
+   If a skill needs the network, state exactly what leaves the machine and ask. Never send source code, customer data, or environment variables.
 
-```markdown
----
-name: add-screen
-description: Add a new Compose destination to this app. Use when asked to add,
-rename, or route to a screen.
----
+2. Install the official Android skills if the user wants them. They follow the same open format and cover migration and framework procedures this library does not:
 
-# Add a screen
+    ```bash
+    android skills list
+    android skills add edge-to-edge
+    android skills add agp-9-upgrade
+    android skills add navigation-3
+    android skills add r8-analyzer
+    android init            # installs the android-cli skill for the harness
+    ```
 
-1. Create the screen composable in the right feature module, stateless and
-   previewable; states: loading, empty, error, content.
-2. Add the route to the type-safe navigation graph.
-3. Add the ViewModel and its `UiState`; collect with lifecycle.
-4. Add a preview for each state and one UI test for the happy path.
-5. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`.
-6. Report the files changed and the commands you ran.
-```
+3. Add project skills under `.skills/<name>/SKILL.md` or `.agent/skills/<name>/SKILL.md` at the repo root; Android Studio and compatible agents scan those directories. The frontmatter needs only `name` and a description that says what it does and when to use it.
+4. Write one project skill for a recurring task, for example "add a new screen":
+
+    ```markdown
+    ---
+    name: add-screen
+    description: Add a new Compose destination to this app. Use when asked to add,
+    rename, or route to a screen.
+    ---
+
+    # Add a screen
+
+    1. Create the screen composable in the right feature module, stateless and
+       previewable; states: loading, empty, error, content.
+    2. Add the route to the type-safe navigation graph.
+    3. Add the ViewModel and its `UiState`; collect with lifecycle.
+    4. Add a preview for each state and one UI test for the happy path.
+    5. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`.
+    6. Report the files changed and the commands you ran.
+    ```
 
 Keep skills focused on one procedure. Do not turn a skill into a knowledge dump; link to the file or doc instead.
 
@@ -254,6 +264,10 @@ Agent/harness: <name>   Modules: <list>   Device: <emulator/physical/none>
 - .skills/add-screen/SKILL.md: project procedure
 - installed: edge-to-edge, r8-analyzer (android skills)
 
+### AI tooling vetted
+- add-screen: local-only, no network primitives found, no egress observed
+- <remote MCP>: disabled or approved, sends <what> to <host>
+
 ### Verified
 - `scripts/agent/verify.sh` runs green on <device>
 - Sample task: <task>, diff reviewed, no test edits
@@ -265,4 +279,4 @@ Agent/harness: <name>   Modules: <list>   Device: <emulator/physical/none>
 
 ## Definition of done
 
-`AGENTS.md` exists, is committed, and every command in it was run successfully on this machine. The verification script builds, tests, lints, installs, launches, and captures a screenshot without manual steps. The pre-answer hook returns failures to the agent, and test protection is either active or explicitly waived. At least one real task was completed through the loop with a reviewed diff. The report names the harness, the commands, and the remaining manual wiring.
+`AGENTS.md` exists, is committed, and every command in it was run successfully on this machine. The verification script builds, tests, lints, installs, launches, and captures a screenshot without manual steps. The pre-answer hook returns failures to the agent, and test protection is either active or explicitly waived. Every installed skill, plugin, and MCP server was vetted for local-only behavior; no unreviewed tool can send project data out. At least one real task was completed through the loop with a reviewed diff. The report names the harness, the commands, and the remaining manual wiring.

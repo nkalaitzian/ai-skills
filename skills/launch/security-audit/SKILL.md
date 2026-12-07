@@ -1,11 +1,11 @@
 ---
 name: security-audit
-description: Audit an app or service you own for avoidable security exposure. Checks secrets, access control, authentication, sessions and tokens, injection and XSS, CSRF and CORS, security headers, TLS, data protection, security misconfiguration, software supply chain, CI/CD and cloud credentials, API and webhook abuse, file uploads, error handling, logging and alerting, AI/LLM features, and mobile client hardening. Use before a launch or security review, after adding auth or payments, or when asked for a "security check-up", "security audit", or "is this secure".
+description: Audit an app or service you own for avoidable security exposure. Checks secrets, access control, authentication, sessions and tokens, injection and XSS, CSRF and CORS, security headers, TLS, data protection, security misconfiguration, libraries, gems and software supply chain, CI/CD and cloud credentials, API and webhook abuse, file uploads, error handling, logging and alerting, AI/LLM features, AI skills/plugins/MCP servers that must run locally, and mobile client hardening. Use before a launch or security review, after adding auth or payments, or when asked for a "security check-up", "security audit", or "is this secure".
 ---
 
 # Security audit
 
-Take an app from "it works" to "the obvious ways in are closed". Audit 18 areas, fix the mechanical ones, rotate what leaked, and hand back a risk-ranked report with evidence.
+Take an app from "it works" to "the obvious ways in are closed". Audit 19 areas, fix the mechanical ones, rotate what leaked, and hand back a risk-ranked report with evidence.
 
 This is a defensive engineering check-up, not a penetration test, not a compliance certification, and not a guarantee. It reviews code, configuration, and deployed behavior you are authorized to inspect. It does not prove the absence of vulnerabilities.
 
@@ -23,6 +23,7 @@ Reviewed against OWASP Top 10:2025, OWASP ASVS 5.0 (May 2025), and the OWASP Top
 ## Ground rules
 
 - Fix what is mechanical and low-risk: headers, cookie flags, debug flags, unused endpoints, dependency pins, log redaction, CI permissions. Ask before changing the auth model, session format, database schema, key management, billing, WAF, or public API contracts.
+- Any AI skill, plugin, or MCP server recommended during the audit must pass check 18 before use: files reviewed, local-only by default, no project data sent out. If it needs the network, state exactly what and get approval.
 - Never add a dependency, WAF, or SaaS scanner the user did not ask for. Detect what exists and recommend; do not silently install.
 - Do not weaken a control to make a test pass, and do not delete a failing test. A security test that is wrong is still a signal.
 - Work in small, reviewable changes. Do not reformat unrelated files.
@@ -31,7 +32,7 @@ Reviewed against OWASP Top 10:2025, OWASP ASVS 5.0 (May 2025), and the OWASP Top
 
 ## Step 1 - Map the attack surface
 
-1. Read `package.json` / `pyproject.toml` / `go.mod` / `pom.xml`, the framework config, the route table, the auth middleware, the database schema, the deployment config, and the CI workflows. Identify the stack, runtime, database, auth provider, hosting, CDN, and secret store.
+1. Read `package.json` / `pyproject.toml` / `Gemfile` / `go.mod` / `pom.xml`, the lockfiles, the framework config, the route table, the auth middleware, the database schema, the deployment config, and the CI workflows. Identify the stack, runtime, database, auth provider, hosting, CDN, and secret store.
 2. List entry points: public routes, authenticated routes, admin routes, APIs, GraphQL, webhooks, WebSockets, uploads, auth callbacks, password reset, invite links, mobile deep links, and any LLM or tool-calling endpoint.
 3. Draw the trust boundaries: browser to server, mobile to server, service to service, server to third party, and model to tools/data. Every boundary needs authentication, authorization, validation, and output encoding.
 4. Classify the data: PII, credentials, payment, health, tokens, and internal documents. Note where each is stored, logged, backed up, sent to analytics, or sent to a model.
@@ -44,9 +45,16 @@ gitleaks git --redact
 # or: gitleaks detect --source . --redact
 trufflehog filesystem . --only-verified
 
-# Dependencies
-npm audit --omit=dev
-# or: pip-audit; osv-scanner scan source -r .; ./gradlew dependencyUpdates
+# Libraries and gems (use the ones for this project)
+npm audit --omit=dev              # or: pnpm audit --prod / yarn npm audit
+pip-audit -r requirements.txt     # or: pip-audit
+bundle audit check --update       # Ruby gems (bundler-audit)
+composer audit                    # PHP
+cargo audit                       # Rust
+govulncheck ./...                 # Go
+dotnet list package --vulnerable --include-transitive
+./gradlew dependencyCheckAnalyze  # Java/Kotlin, OWASP Dependency-Check plugin
+osv-scanner scan source -r .      # multi-ecosystem, reads lockfiles
 
 # Deployed headers and TLS
 curl -sI https://app.example.com
@@ -55,7 +63,7 @@ curl -sI https://app.example.com | grep -iE 'strict-transport|content-security|x
 
 7. Read the framework's security defaults. Many findings are a default that was never enabled or a middleware registered after the route.
 
-## Step 2 - Run the 18 checks
+## Step 2 - Run the 19 checks
 
 | # | Check | Passing looks like | Where it usually lives |
 |---|-------|--------------------|------------------------|
@@ -69,14 +77,15 @@ curl -sI https://app.example.com | grep -iE 'strict-transport|content-security|x
 | 8 | TLS and transport | TLS 1.2+ (prefer 1.3), valid certificates, HTTPS everywhere, no mixed content, no certificate validation disabled | load balancer, ingress, mobile network config |
 | 9 | Data protection and PII | Sensitive data encrypted at rest, minimized, not in logs or URLs, backups encrypted, retention and deletion defined | storage, KMS, logging, analytics, backups |
 | 10 | Misconfiguration and exposed surface | Debug off, no default credentials, no stack traces, admin and storage not public, DB not internet-facing, least-privilege IAM | env config, cloud console, containers, manifests |
-| 11 | Supply chain and dependencies | Lockfile committed, install scripts controlled, fresh packages delayed, publishing uses 2FA or trusted publishing, SBOM, SCA in CI | lockfiles, registry config, CI |
+| 11 | Libraries, gems, and supply chain | No known vulnerable direct or transitive dependency in the shipping lockfile; install scripts controlled; provenance and SBOM | lockfiles, `Gemfile.lock`, `package-lock.json`, CI |
 | 12 | CI/CD and cloud credentials | Short-lived OIDC, least-privilege tokens, protected environments, no secrets to fork PRs, signed artifacts | workflows, IAM roles, deploy keys |
 | 13 | API authorization and abuse | Object-level authorization, mass-assignment allowlist, rate limits, scoped API keys, signed webhooks with replay protection | API handlers, gateway, webhook receiver |
 | 14 | Uploads and object storage | Type and size validated, random names, private buckets, short-lived signed URLs, no execution, malware scan | upload handlers, storage policy, CDN |
 | 15 | Error handling and fail-closed | Generic errors, no stack traces, timeouts, deny by default, safe redirects, no secrets in errors | global handlers, middleware, redirects |
 | 16 | Logging, alerting, and incident readiness | Auth and admin events logged without secrets or PII; alerts on spikes; runbook and contact exist | logging pipeline, SIEM, alert rules |
 | 17 | AI and LLM features (if present) | Untrusted input and retrieved content cannot drive privileged tools; outputs are validated; prompts hold no secrets; usage is bounded | model calls, tool definitions, RAG, prompts |
-| 18 | Client-side and mobile (if present) | Tokens in Keystore or Keychain, no secrets in the bundle, exported components closed, WebView locked down, cleartext disabled, backups exclude sensitive data | mobile manifest, storage, WebView, deep links |
+| 18 | AI skills, plugins, and MCP servers | Every suggested skill, plugin, or server is reviewed, runs locally, and sends no project data out; network needs are explicit and approved | skill dirs, plugin manifests, MCP config, agent settings |
+| 19 | Client-side and mobile (if present) | Tokens in Keystore or Keychain, no secrets in the bundle, exported components closed, WebView locked down, cleartext disabled, backups exclude sensitive data | mobile manifest, storage, WebView, deep links |
 
 For each item, record evidence and confidence. If the app is a static site with no auth, mark the auth checks N/A with a reason rather than inventing findings.
 
@@ -183,16 +192,19 @@ Cross-Origin-Resource-Policy: same-origin
 - Disable unused routes, feature flags, sample apps, and admin consoles. Every exposed port is an entry point.
 - Check the metadata service path from server-side fetches (SSRF) and block it.
 
-### 11. Supply chain and dependency health
+### 11. Libraries, gems, and supply chain
 
-- Commit the lockfile and install from it (`npm ci`, `pip install --require-hashes`, `go mod verify`).
-- Control install-time scripts. Where the ecosystem allows, disable them for untrusted packages; review any package that needs them.
-- Delay brand-new versions in CI or developer machines (for example npm `min-release-age` or pnpm `minimumReleaseAge`) to blunt account-takeover releases.
-- Publishing: require 2FA, use trusted publishing or OIDC, and never store a long-lived registry token in a repo.
-- Enable Dependabot, Renovate, or an OSV scanner in CI, and set a patch SLA. Remove end-of-life runtimes and base images.
-- Generate an SBOM and keep it with the release. Prefer packages with provenance/attestations.
-- Pin CI actions to a full commit SHA, not a tag. Scope tokens to read-only by default.
-- Watch for dependency confusion: scope internal package names and configure the registry correctly.
+Audit the dependency graph that actually ships, not just the manifest.
+
+- Read the manifest and lockfile for every ecosystem in the repo: `Gemfile`/`Gemfile.lock`, `package.json` and its lockfile, `requirements.txt`/`poetry.lock`, `go.mod`/`go.sum`, `pom.xml`/`gradle.lockfile`, `Cargo.lock`, `composer.lock`.
+- Run the ecosystem's vulnerability audit and an OSV/SCA scan (commands below). Include direct and transitive dependencies, dev dependencies that run in CI or ship in build artifacts, container base images, and OS packages.
+- Advisory scanners may contact a registry or advisory API with package names and versions, and some download an advisory database. Prefer an offline or local database where available, and disclose the outbound query. They do not need source code; never send private package contents.
+- Triage each advisory instead of dumping the scanner output: is the vulnerable function reachable, is the package runtime or build-only, is there a fixed version, is it exploited in the wild (EPSS/KEV)? Do not suppress a reachable runtime finding because it is transitive.
+- Remediate by upgrading, overriding the transitive version, replacing the library, or patching. Update the lockfile, run the tests, and commit the lockfile change.
+- If no fix exists, record the accepted risk with an owner, a date, and a compensating control. Do not leave it as an unowned scanner warning.
+- Add the scan to CI and fail on new high/critical findings, with a documented exception path. Set a patch SLA and remove end-of-life runtimes and base images.
+- Keep the supply-chain basics: committed lockfile, controlled install scripts, delayed brand-new versions, 2FA or trusted publishing, provenance/attestations, SBOM, CI actions pinned to a full SHA, and scoped internal package names.
+- Do not run `npm audit fix --force` or an unbounded `bundle update` during a security pass; it can jump major versions and break the build. Prefer targeted upgrades reviewed by the team.
 
 ### 12. CI/CD and cloud credentials
 
@@ -250,7 +262,20 @@ Cross-Origin-Resource-Policy: same-origin
 - Bound tokens, requests, and cost per user and per key. Log prompts and outputs with redaction, and keep a retention policy.
 - Pin model and dependency versions, review model supply chain, and add injection test cases to the evaluation set.
 
-### 18. Client-side and mobile (if present)
+### 18. AI skills, plugins, and MCP servers
+
+This covers the AI tooling used to build or run the project, not only the AI features shipped to users. A skill is usually markdown, but it can instruct the agent to execute scripts, read files, and call tools. A plugin or MCP server can run code directly. Verify behavior, not the description.
+
+- Inventory every skill, plugin, extension, and MCP server the agent has installed or is about to install: skill directories (`.claude/skills`, `.agents/skills`, `.skills`, editor equivalents), plugin manifests, MCP config, and package dependencies that provide agent tooling.
+- Read every file in the package, including `SKILL.md`, `scripts/`, `references/`, `assets/`, and any install hook. Reject obfuscated or minified code, base64 blobs, remote installers, and anything that fetches and executes code at run time.
+- Grep for outbound behavior: `curl`, `wget`, `fetch(`, `requests`, `urllib`, `http://`, `https://`, `socket`, `ssh`, `scp`, `rsync`, `webhook`, `telemetry`, `analytics`, `posthog`, `sentry`, `token`, `api_key`. Documentation links are fine; network calls made while the skill runs are not.
+- Check the transport. A local stdio MCP server keeps data on the machine; a remote HTTP/SSE MCP server sends tool inputs to that server. Treat a remote server as a third-party data processor and require explicit approval plus a data-flow description.
+- Prefer instruction-only skills and local scripts with no network access. If a skill must reach the network (docs lookup, package install, model API), scope it to read-only public endpoints, state exactly what leaves the machine, and get approval. Repo contents, source code, credentials, customer data, and environment variables never go out.
+- Verify at run time, not only by reading. Run in an offline sandbox or with egress logging and confirm there are no unexpected connections. Use DNS/proxy logs, `strace -f -e trace=network` on Linux, or the platform firewall. A skill that fails offline but made no call is acceptable; one that silently connects is a finding.
+- Pin the version or commit, keep a copy in the repo or a lockfile, and re-review on update. Skills are static and an update can change behavior.
+- Record the evidence: "local-only, no network primitives found in the files reviewed and no egress observed", with the files and method, or the exact host and purpose that was approved.
+
+### 19. Client-side and mobile (if present)
 
 - No secrets in the app bundle. An API key in a mobile app or frontend bundle is public; restrict it by package, origin, or platform, or move the call server-side.
 - Tokens in Keystore (Android) or Keychain (iOS), not plain preferences. Do not log them; exclude sensitive screens from screenshots where appropriate.
@@ -263,18 +288,18 @@ Cross-Origin-Resource-Policy: same-origin
 
 Use the checks as a practical surface, and the standards for depth:
 
-- OWASP Top 10:2025: A01 Broken Access Control (2, 13), A02 Security Misconfiguration (10, 12), A03 Software Supply Chain Failures (11, 12), A04 Cryptographic Failures (8, 9), A05 Injection (5), A06 Insecure Design (2, 3, 13), A07 Authentication Failures (3, 4), A08 Software or Data Integrity Failures (11, 12, 14), A09 Security Logging and Alerting Failures (16), A10 Mishandling of Exceptional Conditions (15).
+- OWASP Top 10:2025: A01 Broken Access Control (2, 13), A02 Security Misconfiguration (10, 12), A03 Software Supply Chain Failures (11, 12, 18), A04 Cryptographic Failures (8, 9), A05 Injection (5), A06 Insecure Design (2, 3, 13), A07 Authentication Failures (3, 4), A08 Software or Data Integrity Failures (11, 12, 14, 18), A09 Security Logging and Alerting Failures (16), A10 Mishandling of Exceptional Conditions (15).
 - OWASP ASVS 5.0 (May 2025) when the user needs a verifiable requirement level (L1/L2/L3) rather than a checklist.
 - OWASP Top 10 for LLM Applications 2025 for AI features: prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation, unbounded consumption.
 
 ## Step 3 - Fix in this order
 
 1. **Critical:** a live secret (rotate first), missing object-level authorization, auth bypass, injection with data impact, public sensitive bucket, admin exposed without auth.
-2. **High:** cross-tenant access, weak password storage, session fixation, disabled certificate validation, webhook without signature, RCE-adjacent deserialization, debug mode in production.
-3. **Medium:** missing CSRF on state changes, permissive CORS with credentials, headers missing while XSS is possible, no rate limits, verbose errors, upload validation gaps.
+2. **High:** cross-tenant access, weak password storage, session fixation, disabled certificate validation, webhook without signature, RCE-adjacent deserialization, debug mode in production, an AI skill/plugin/MCP server with unreviewed scripts or outbound calls.
+3. **Medium:** missing CSRF on state changes, permissive CORS with credentials, headers missing while XSS is possible, no rate limits, verbose errors, upload validation gaps, vulnerable libraries and gems without a reachable exploit path.
 4. **Low and defense in depth:** HSTS without preload, Referrer-Policy, COOP, log retention, SBOM, alert tuning.
 
-Make one commit per group where practical, with a message naming the check. Rotate secrets before touching code. When a fix needs a decision (session format, key management, WAF vendor, API contract), write it as an open question.
+Make one commit per group where practical, with a message naming the check. Rotate secrets before touching code. If an AI tool has already had access and sent data out, treat credentials and repo contents as exposed and rotate/revoke first. When a fix needs a decision (session format, key management, WAF vendor, API contract, remote MCP use), write it as an open question.
 
 ### Quick commands
 
@@ -283,10 +308,14 @@ Make one commit per group where practical, with a message naming the check. Rota
 gitleaks git --redact
 trufflehog filesystem . --only-verified
 
-# Dependency and OSV scan
+# Libraries and gems (use the ones for this project)
 npm audit --omit=dev
-pip-audit
+pip-audit -r requirements.txt
+bundle audit check --update
 osv-scanner scan source -r .
+
+# AI tooling: read the files, then check what they would reach
+grep -RInE 'curl|wget|fetch\(|requests|https?://|socket|telemetry|posthog|sentry' <skill-or-plugin-dir>
 
 # Deployed headers and TLS
 curl -sI https://app.example.com
@@ -303,7 +332,8 @@ openssl s_client -connect app.example.com:443 -servername app.example.com < /dev
 - Re-check deployed headers on the real host and on an error page.
 - Test the negative authorization cases with two accounts and two tenants.
 - Confirm no new secret, debug flag, or permissive CORS rule appeared in the diff.
-- Confirm dependency findings are either upgraded, mitigated, or accepted with an owner and a date.
+- Re-run the library/gem audit after upgrades; confirm the shipping lockfile contains the fixed versions and the tests still pass. Confirm every remaining finding (including transitive ones) is fixed, mitigated, or accepted with an owner and a date.
+- Confirm every AI skill, plugin, and MCP server reviewed has no unexpected egress; any remote server is disclosed and approved, not silently enabled.
 - Confirm every FAIL has a severity, an owner, and a next action.
 
 ## Output
@@ -320,7 +350,15 @@ Authorization: <owner request or written permission>
 |---|-------|--------|----------|----------|-----|
 | 1 | Secrets | FAIL | Critical | .env:12 contains a live Stripe key (redacted) | rotate, remove, add push protection |
 | 2 | Access control | FAIL | High | orders.ts:88 loads by id without owner check | scope by session tenant |
+| 11 | Libraries/gems | FAIL | High | Gemfile.lock: rack 2.x, advisory GHSA-... | upgrade to 3.x, run tests |
+| 18 | AI skills/plugins | PARTIAL | Medium | local skill scripts have no network; one remote docs MCP enabled | keep local, disable or approve remote server |
 ...
+
+### AI tooling reviewed
+| Package | Kind | Files read | Network behavior | Decision |
+|---|---|---|---|---|
+| add-screen | skill | SKILL.md | none | keep |
+| docs-mcp | remote MCP | manifest | sends query text to vendor | disable until approved |
 
 ### Secrets found (redacted)
 - <type> at <file:line or CI job>, fingerprint <last 4 or hash>. Rotate first; history cleanup second.
@@ -349,4 +387,4 @@ Authorization: <owner request or written permission>
 
 ## Definition of done
 
-All 18 checks are PASS, N/A with a reason, or an accepted risk with an owner and a date. No live secret remains unrotated. Object-level authorization has a negative test. Deployed headers and TLS are verified on the real host. Authentication, session, upload, and webhook paths use the controls above or document why not. The report lists every change, every rotation, every decision the user still owes, and every finding left open with its severity.
+All 19 checks are PASS, N/A with a reason, or an accepted risk with an owner and a date. No live secret remains unrotated. Object-level authorization has a negative test. Deployed headers and TLS are verified on the real host. The library and gem audit ran against the shipping lockfile, and every reachable high or critical finding is fixed or accepted. Every AI skill, plugin, and MCP server was reviewed for local-only behavior, and no unreviewed tool can send project data out. Authentication, session, upload, and webhook paths use the controls above or document why not. The report lists every change, every rotation, every decision the user still owes, and every finding left open with its severity.
