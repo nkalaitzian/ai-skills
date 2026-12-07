@@ -4,9 +4,9 @@
 AI Skills installer for Windows PowerShell.
 
 .DESCRIPTION
-Installs AI skills into the AI tool you use. Ships with launch audits, Android
-release and Compose checks, UI/UX patterns, game design and a video-to-skill
-workflow, grouped by category.
+Installs AI skills into the AI tool you use. Ships with launch and security
+audits, Android release and Compose checks, UI/UX patterns, game design and a
+video-to-skill workflow, grouped by category.
 Mirrors install.sh, with the same tools and destinations.
 
 .EXAMPLE
@@ -96,9 +96,9 @@ function Show-Usage {
 AI Skills installer (PowerShell)
 
 Install AI skills into the tool you use to build websites, apps, and games.
-Ships with launch audits, Android release checks, UI/UX patterns, game design,
-and a video-to-skill workflow. Skills are grouped by category: launch, android,
-ui-ux, game-design, meta.
+Ships with launch and security audits, Android release checks, UI/UX patterns,
+game design, and a video-to-skill workflow. Skills are grouped by category:
+launch, android, ui-ux, game-design, meta.
 
 Usage:
   .\install.ps1 -Tool <tool> [options]

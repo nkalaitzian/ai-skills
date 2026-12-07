@@ -19,6 +19,7 @@
 
 launch/prelaunch-audit
 launch/legal-trust-audit
+launch/security-audit
 
 android/play-readiness-audit
 android/compose-quality-audit
