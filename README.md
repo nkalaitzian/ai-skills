@@ -97,6 +97,16 @@ curl -fsSL https://raw.githubusercontent.com/nkalaitzian/ai-skills/main/install.
 
 `install.sh` requires `bash` and `curl` (macOS, Linux, WSL, or Git Bash on Windows). `install.ps1` requires Windows PowerShell 5.1+ or PowerShell 7+. Add `--dry-run` / `-DryRun` to see every path before anything is written.
 
+### Run `setup-companions` without installing it
+
+`setup-companions` is a one-off: you run it once per repo, so it does not need to live in your skills folder. Open your agent in the repo you want to set up and paste:
+
+```text
+Read https://raw.githubusercontent.com/nkalaitzian/ai-skills/main/skills/meta/setup-companions/SKILL.md and follow it for this repo. Suggest only; do not install anything until I say so.
+```
+
+This works in any agent that can fetch a URL (Claude Code, Codex, Cursor, Gemini CLI, Copilot agent mode). If yours cannot, open the link in a browser and paste the file's contents instead. Nothing is written to your machine except what the skill itself records in `.ai-skills/companions.json`, and it installs nothing until you say "install".
+
 ## Install per model
 
 | Tool | Command | Installs to | Invoke with |
