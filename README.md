@@ -23,7 +23,7 @@ skills/
 │   └── game-foundations/    Jolt, Terrain3D, Effekseer, Voxel Tools, Recast
 └── meta/
     ├── create-skill/        video to skill: yt-dlp, transcripts, authoring
-    └── setup-companions/    detect and suggest the two companion packs
+    └── setup-companions/    detect and suggest the three companion packs
 skills.manifest         the index both installers read
 install.sh              bash installer
 install.ps1             PowerShell installer
@@ -47,7 +47,7 @@ Every skill is a self-contained workflow: what to inspect, what evidence to coll
 | `game-design` | **`impact-feedback`** | Attacks deal damage but feel weightless or mushy, or every hit feels identical. | Hit flash, frame-synced impact sound, directional particles, knockback on both bodies, screen shake, hitstop, and a distinct kill beat — each scaled by attack weight. |
 | `game-design` | **`game-foundations`** | You are starting a 3D game with a coding agent, or physics, terrain, particles, digging or NPC pathfinding are being written from scratch. | Jolt physics, Terrain3D landscapes, Effekseer particle effects, Voxel Tools destruction, Recast navigation, the agent reading the pinned source, and one implementation per subsystem. |
 | `meta` | **`create-skill`** | A reel, talk or tutorial teaches a repeatable method you want to keep. | Pulls the video with `yt-dlp`, transcribes it (captions first, `whisper.cpp` when there are none), distils the method with timestamps, then writes or updates a skill and registers it in both installers. |
-| `meta` | **`setup-companions`** | You want the two companion behavior packs this library is built to run with, or the agent's diffs and answers feel bloated. | Detects whether `ponytail` and `i-have-adhd` are installed, proposes the exact upstream command for your tool, installs only when told to, verifies by behaviour, and records the decision. |
+| `meta` | **`setup-companions`** | You want the three companion packs this library is built to run with, or the agent's diffs and answers feel bloated, or it greps blindly through a large repo. | Detects whether `ponytail`, `i-have-adhd` and `graphify` are installed, proposes the exact upstream command for your tool, installs only when told to, verifies by behaviour, and records the decision. |
 
 The launch, security and legal audits read the repo **and** the deployed site, verify headers and behavior, fix the mechanical gaps, and return a risk-ranked report. The Android skills read the Gradle config, build the release artifact, install the app on a device or emulator, and report what they actually observed. The UI/UX skills inspect components, CSS, copy and flows, then fix the interaction details. None of them invent your business details or claim you are compliant.
 

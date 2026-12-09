@@ -3,3 +3,4 @@ Thumbs.db
 ai-skills-prompts/
 transcripts/
 *.tmp
+.ai-skills/
