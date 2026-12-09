@@ -9,6 +9,8 @@ Take an app from "it works" to "the obvious ways in are closed". Audit 19 areas,
 
 This is a defensive engineering check-up, not a penetration test, not a compliance certification, and not a guarantee. It reviews code, configuration, and deployed behavior you are authorized to inspect. It does not prove the absence of vulnerabilities.
 
+For a code-level hunt for defects (attack paths through the source, independently re-checked, or a PR diff review against a baseline), use `cloudflare-security-audit` if it is installed (see `setup-companions`). Run this check-up first; that one goes deeper and costs far more.
+
 Reviewed against OWASP Top 10:2025, OWASP ASVS 5.0 (May 2025), and the OWASP Top 10 for LLM Applications 2025 in December 2026. Re-check the standards if this is read much later; the categories and the platform defaults move.
 
 ## Scope and authorization
