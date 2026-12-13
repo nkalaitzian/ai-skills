@@ -39,7 +39,13 @@ Reviewed against OWASP Top 10:2025, OWASP ASVS 5.0 (May 2025), and the OWASP Top
 3. Draw the trust boundaries: browser to server, mobile to server, service to service, server to third party, and model to tools/data. Every boundary needs authentication, authorization, validation, and output encoding.
 4. Classify the data: PII, credentials, payment, health, tokens, and internal documents. Note where each is stored, logged, backed up, sent to analytics, or sent to a model.
 5. Inventory existing controls: WAF, SAST/DAST, dependency updates, secret scanning, logging, alerts, backups, incident contact. Do not duplicate what already works.
-6. Collect the facts the checks need:
+6. Find the written security documents. An app built fast, or by AI, can look finished with none of these decided. Each must exist before real users arrive; if one is missing, record it as a finding and draft it from what the code actually does:
+   - **Security rules** - how user input is handled and where secrets live (never in code).
+   - **Login rules** - who can sign in, how long a session lasts, and what each role can see.
+   - **Data rules** - which client data is kept, how it is processed, and when it is deleted; the answer differs by country, so name the jurisdictions.
+   - **Threat map** - where someone could break in, written before real users and followed by an authorized penetration test.
+   - **Launch checklist** - evidence that each rule above was built, not just written.
+7. Collect the facts the checks need:
 
 ```bash
 # Secrets (run on your own repo; --redact hides values)
@@ -356,6 +362,9 @@ Authorization: <owner request or written permission>
 | 18 | AI skills/plugins | PARTIAL | Medium | local skill scripts have no network; one remote docs MCP enabled | keep local, disable or approve remote server |
 ...
 
+### Security documents
+Security rules <present|missing>  Login rules <..>  Data rules <..>  Threat map <.., pentest date>  Launch checklist <..>
+
 ### AI tooling reviewed
 | Package | Kind | Files read | Network behavior | Decision |
 |---|---|---|---|---|
@@ -389,4 +398,4 @@ Authorization: <owner request or written permission>
 
 ## Definition of done
 
-All 19 checks are PASS, N/A with a reason, or an accepted risk with an owner and a date. No live secret remains unrotated. Object-level authorization has a negative test. Deployed headers and TLS are verified on the real host. The library and gem audit ran against the shipping lockfile, and every reachable high or critical finding is fixed or accepted. Every AI skill, plugin, and MCP server was reviewed for local-only behavior, and no unreviewed tool can send project data out. Authentication, session, upload, and webhook paths use the controls above or document why not. The report lists every change, every rotation, every decision the user still owes, and every finding left open with its severity.
+All 19 checks are PASS, N/A with a reason, or an accepted risk with an owner and a date. No live secret remains unrotated. Object-level authorization has a negative test. Deployed headers and TLS are verified on the real host. The five security documents exist, and the launch checklist points to evidence for each rule. The library and gem audit ran against the shipping lockfile, and every reachable high or critical finding is fixed or accepted. Every AI skill, plugin, and MCP server was reviewed for local-only behavior, and no unreviewed tool can send project data out. Authentication, session, upload, and webhook paths use the controls above or document why not. The report lists every change, every rotation, every decision the user still owes, and every finding left open with its severity.
