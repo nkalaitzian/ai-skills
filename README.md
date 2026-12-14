@@ -17,7 +17,8 @@ skills/
 ├── ui-ux/               interface craft
 │   ├── micro-interactions/  motion, feedback and interaction laws
 │   ├── form-ux/             labels, errors, progress, selected states
-│   └── ux-flows/            stable actions, scroll, empty states
+│   ├── ux-flows/            stable actions, scroll, empty states
+│   └── button-padding/      optical padding, em scaling, icon insets
 ├── game-design/
 │   ├── impact-feedback/     hit flash, sound, shake, hitstop, kill beats
 │   └── game-foundations/    Jolt, Terrain3D, Effekseer, Voxel Tools, Recast
@@ -44,6 +45,7 @@ Every skill is a self-contained workflow: what to inspect, what evidence to coll
 | `ui-ux` | **`micro-interactions`** | The UI feels static, janky or over-animated, or you are polishing a key flow. | Confirmation pulse, shared-element expansion, icon crossfade, rubber-band edges, masked reveals, focus staging, animation frequency, plus Fitts, Hick and Doherty's laws. |
 | `ui-ux` | **`form-ux`** | Users get stuck, submit twice, or cannot tell what went wrong. | Labels above inputs, errors that explain the fix, multi-step progress, obvious selected states, explained disabled buttons, separated destructive actions. |
 | `ui-ux` | **`ux-flows`** | A flow feels jumpy, users lose their place, or long copy is hard to read. | Stable primary action, preserved scroll position, empty states that teach, readable line length. |
+| `ui-ux` | **`button-padding`** | Buttons look lopsided, padding is hand-tuned per size, or an icon sits off-centre. | Side padding from the line's empty space, em-based padding, gap tied to the sides, 1lh icons, negative icon margin for equal insets. |
 | `game-design` | **`impact-feedback`** | Attacks deal damage but feel weightless or mushy, or every hit feels identical. | Hit flash, frame-synced impact sound, directional particles, knockback on both bodies, screen shake, hitstop, and a distinct kill beat — each scaled by attack weight. |
 | `game-design` | **`game-foundations`** | You are starting a 3D game with a coding agent, or physics, terrain, particles, digging or NPC pathfinding are being written from scratch. | Jolt physics, Terrain3D landscapes, Effekseer particle effects, Voxel Tools destruction, Recast navigation, the agent reading the pinned source, and one implementation per subsystem. |
 | `meta` | **`create-skill`** | A reel, talk or tutorial teaches a repeatable method you want to keep. | Pulls the video with `yt-dlp`, transcribes it (captions first, `whisper.cpp` when there are none), distils the method with timestamps, then writes or updates a skill and registers it in both installers. |
