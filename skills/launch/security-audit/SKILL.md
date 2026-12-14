@@ -77,8 +77,8 @@ curl -sI https://app.example.com | grep -iE 'strict-transport|content-security|x
 |---|-------|--------------------|------------------------|
 | 1 | Secrets and credentials | No secret in code, history, build output, client bundle, or CI logs; secrets come from a manager; keys are scoped and rotatable | `.env*`, config, `git log`, CI, mobile assets |
 | 2 | Access control | Every object read or write checks the caller's ownership or role server-side; admin routes are gated; SSRF egress is restricted | route handlers, services, policies, middleware |
-| 3 | Authentication | Passwords use Argon2id, bcrypt, or scrypt; MFA or passkeys available; no user enumeration; reset and invite tokens are single-use | auth handlers, user model, email flows |
-| 4 | Sessions and tokens | Cookies are `HttpOnly`, `Secure`, `SameSite`, ideally `__Host-`; JWTs validate algorithm, signature, expiry, audience, and issuer; logout invalidates | session middleware, JWT verify, refresh flow |
+| 3 | Authentication | Passwords use Argon2id, bcrypt, or scrypt; length rules and a breached-password check on signup, change, and reset; MFA or passkeys available; no user enumeration; reset and invite tokens are single-use | auth handlers, user model, email flows |
+| 4 | Sessions and tokens | Web session tokens live in `HttpOnly` cookies, not `localStorage`; cookies are `Secure`, `SameSite`, ideally `__Host-`; JWTs validate algorithm, signature, expiry, audience, and issuer; logout invalidates | session middleware, JWT verify, refresh flow |
 | 5 | Input and injection | Queries are parameterized; output is encoded by context; HTML is sanitized; deserialization and file paths are allowlisted | ORM and raw SQL, templates, DOM sinks, parsers |
 | 6 | CSRF, CORS, cross-origin | State-changing cookie requests are CSRF-protected; CORS allows exact origins; WebSocket and `postMessage` validate origin | middleware, server config, socket handlers |
 | 7 | Security headers | CSP with nonces and Trusted Types, HSTS, `nosniff`, `frame-ancestors`, Referrer-Policy, Permissions-Policy, COOP/CORP, SRI | server, CDN, edge config, meta tags |
@@ -117,6 +117,7 @@ For each item, record evidence and confidence. If the app is a static site with 
 ### 3. Authentication
 
 - Password storage: Argon2id with sensible memory and time cost, or bcrypt/scrypt with a current work factor. Never SHA-256 or MD5 alone, never a custom scheme.
+- Password rules: enforce them on the server, not only in the form. Require at least 8 characters (15 when the password is the only factor), allow at least 64, and reject passwords found in breach corpora (for example the k-anonymity Pwned Passwords range API) on signup, change, and reset. Skip composition rules and forced periodic rotation.
 - Offer passkeys or MFA, especially for admin and high-value accounts. Do not make SMS the only second factor.
 - Return the same response and timing for unknown accounts and wrong passwords. Do not reveal whether an email exists.
 - Rate-limit login, registration, password reset, and OTP verification by account and by IP. Use exponential backoff, not a permanent lockout that enables denial of service.
@@ -126,6 +127,7 @@ For each item, record evidence and confidence. If the app is a static site with 
 
 ### 4. Sessions and tokens
 
+- Keep web session and refresh tokens out of `localStorage` and `sessionStorage`: any XSS can read them. Hold them in an `HttpOnly` cookie, or keep the access token in memory and the refresh token in an `HttpOnly` cookie.
 - Cookies: `HttpOnly`, `Secure`, `SameSite=Lax` or `Strict`; use the `__Host-` prefix for first-party session cookies. Use `SameSite=None; Secure; Partitioned` only when a third-party embed genuinely requires it.
 - Rotate the session ID on login and privilege change. Invalidate server-side on logout, password change, and account disable.
 - JWT: allowlist the algorithm, verify the signature with the right key, validate `exp`, `nbf`, `aud`, `iss`, and `sub`, and reject `alg: none`. Keep access tokens short-lived; rotate refresh tokens and detect reuse.
